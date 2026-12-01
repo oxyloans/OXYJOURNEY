@@ -5,12 +5,14 @@
 
 .oxl-promo {
   width: 100%;
+  max-width: 600px;
+  margin-inline: auto;
   padding: 3px;
   overflow: hidden;
-  border-radius: 28px;
+  border-radius: 23px;
   background: linear-gradient(120deg, #bae6fd, #a7f3d0, #c7d2fe, #99f6e4, #bae6fd);
   background-size: 300% 300%;
-  box-shadow: 0 18px 44px rgba(30, 80, 120, 0.12);
+  box-shadow: 0 12px 32px rgba(30, 80, 120, 0.1);
   animation: oxl-promo-border 8s ease-in-out infinite;
   text-align: left;
 }
@@ -18,8 +20,8 @@
 .oxl-promo__surface {
   position: relative;
   overflow: hidden;
-  min-height: 238px;
-  border-radius: 25px;
+  min-height: 126px;
+  border-radius: 20px;
   background: linear-gradient(130deg, #f0f9ff 0%, #f5f3ff 52%, #ecfdf5 100%);
 }
 
@@ -49,27 +51,37 @@
   z-index: 1;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 44px;
-  min-height: 238px;
-  padding: 38px clamp(30px, 5vw, 58px);
+  justify-content: center;
+  gap: 40px;
+  min-height: 126px;
+  padding: 10px clamp(18px, 2.5vw, 26px);
 }
 
 .oxl-promo__copy {
+  display: grid;
+  grid-template-areas:
+    "eyebrow"
+    "amount"
+    "intro";
+  grid-template-columns: max-content;
+  justify-items: start;
+  gap: 5px;
   min-width: 0;
 }
 
 .oxl-promo__eyebrow {
+  grid-area: eyebrow;
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 8px 16px;
+  gap: 8px;
+  width: max-content;
+  padding: 5px 11px;
   border: 1px solid #99f6e4;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.88);
   box-shadow: 0 0 0 4px rgba(153, 246, 228, 0.25), 0 0 20px rgba(94, 234, 212, 0.32);
   color: #08786f;
-  font-size: 11.5px;
+  font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.13em;
   line-height: 1.2;
@@ -86,33 +98,76 @@
 }
 
 .oxl-promo__intro {
-  margin: 22px 0 3px;
-  color: #536175;
+  grid-area: intro;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #37526d;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.oxl-promo__intro strong {
+  color: #164e63;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 900;
+}
+
+.oxl-promo__intro small {
+  color: #66758a;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.oxl-promo__intro-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0ea5e9, #14b8a6);
+  box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.11);
 }
 
 .oxl-promo__amount {
-  display: flex;
+  grid-area: amount;
+  display: inline-flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 7px 12px;
+  width: max-content;
+  overflow: visible;
   margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #075985;
+  box-shadow: none;
+  font-size: clamp(1.55rem, 2.3vw, 1.85rem);
+  font-weight: 850;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+
+.oxl-promo__amount span {
+  display: inline-block;
+  margin: 0 -3px -2px;
+  padding: 0 3px 2px;
   background: linear-gradient(100deg, #0f766e 0%, #0369a1 38%, #4338ca 72%, #0f766e 100%);
   background-size: 220% 100%;
   background-clip: text;
   color: transparent;
-  font-size: clamp(2rem, 4.6vw, 3.55rem);
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  line-height: 1.08;
+  white-space: nowrap;
   animation: oxl-promo-shine 7s ease-in-out infinite;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-}
-
-.oxl-promo__amount span {
-  white-space: nowrap;
 }
 
 .oxl-promo__amount small {
@@ -127,15 +182,18 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-width: 194px;
-  min-height: 56px;
-  padding: 14px 27px;
+  min-width: 160px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 0;
   border-radius: 16px;
   background: linear-gradient(135deg, #5eead4, #7dd3fc);
   box-shadow: 0 10px 26px rgba(14, 165, 164, 0.18);
   color: #083344;
-  font-size: 17px;
+  font: inherit;
+  font-size: 14px;
   font-weight: 800;
+  cursor: pointer;
   text-decoration: none;
   transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
@@ -145,44 +203,137 @@
   flex: 0 0 auto;
   flex-direction: column;
   align-items: stretch;
-  gap: 11px;
-  min-width: 194px;
+  gap: 9px;
+  min-width: min(235px, 30vw);
 }
 
-.oxl-promo__ecosystem {
+.oxl-promo__action-row {
+  display: flex;
+  align-items: stretch;
+  gap: 9px;
+}
+
+.oxl-promo__action-row .oxl-promo__action {
+  min-width: 0;
+  flex: 1;
+}
+
+.oxl-promo__info {
   display: inline-flex;
-  min-height: 46px;
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  flex: 0 0 auto;
+  align-self: center;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  padding: 11px 18px;
-  border: 1.5px solid #67e8f9;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.82);
-  box-shadow: 0 6px 18px rgba(8, 145, 178, 0.1);
-  color: #155e75;
+  padding: 0;
+  border: 1px solid #b9b4ec;
+  border-radius: 10px;
+  background: linear-gradient(145deg, rgba(255,255,255,.96), #eeecff);
+  box-shadow: 0 8px 20px rgba(78, 68, 174, .13), inset 0 1px 0 #fff;
+  color: #5145c7;
   font: inherit;
-  font-size: 14px;
-  font-weight: 800;
   cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
 }
 
-.oxl-promo__ecosystem svg {
-  width: 18px;
-  height: 18px;
+.oxl-promo__info span {
+  display: grid;
+  width: 16px;
+  height: 16px;
+  place-items: center;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-family: Georgia, serif;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
 }
 
-.oxl-promo__ecosystem:hover {
-  background: #ecfeff;
-  box-shadow: 0 10px 22px rgba(8, 145, 178, 0.16);
+.oxl-promo__info:hover,
+.oxl-promo__info[aria-expanded="true"] {
+  border-color: #766bd8;
+  box-shadow: 0 11px 24px rgba(78, 68, 174, .2), 0 0 0 4px rgba(111, 99, 210, .08);
   transform: translateY(-2px);
 }
 
-.oxl-promo__ecosystem:focus-visible {
-  outline: 3px solid #0ea5e9;
+.oxl-promo__info:focus-visible {
+  outline: 3px solid rgba(79,70,229,.34);
   outline-offset: 3px;
 }
+
+.oxl-promo__link-card {
+  padding: 10px 11px;
+  border: 1px solid #d5d2ee;
+  border-radius: 14px;
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 10px 25px rgba(55, 52, 108, .1), inset 0 1px 0 #fff;
+  animation: oxl-link-in .2s cubic-bezier(.2,.8,.2,1) both;
+}
+
+.oxl-promo__link-card > span {
+  display: block;
+  margin: 0 0 5px 2px;
+  color: #737a8f;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.oxl-promo__link-card a {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  color: #4438b4;
+  font-size: 12px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.oxl-promo__link-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.oxl-promo__link-copy strong,
+.oxl-promo__link-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.oxl-promo__link-copy strong {
+  color: #342b91;
+  font-size: 12px;
+}
+
+.oxl-promo__link-copy small {
+  color: #777d91;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.oxl-promo__link-action {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: #ece9ff;
+  color: #4d3fbd;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.oxl-promo__link-card a svg { width: 16px; height: 16px; flex: 0 0 auto; }
+.oxl-promo__link-card a:hover .oxl-promo__link-copy strong { color: #2d2495; }
+.oxl-promo__link-card a:hover .oxl-promo__link-action { background: #ddd8ff; }
+.oxl-promo__link-card a:focus-visible { outline: 3px solid rgba(79,70,229,.28); outline-offset: 4px; border-radius: 6px; }
 
 .oxl-promo__action svg {
   width: 21px;
@@ -221,12 +372,17 @@
   50% { opacity: 0.4; transform: scale(0.72); }
 }
 
+@keyframes oxl-link-in {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: none; }
+}
+
 @media (max-width: 760px) {
   .oxl-promo__content {
     flex-direction: column;
     align-items: stretch;
-    gap: 26px;
-    padding: 32px 28px;
+    gap: 10px;
+    padding: 12px 16px;
     text-align: center;
   }
 
@@ -234,8 +390,14 @@
     justify-content: center;
   }
 
+  .oxl-promo__copy {
+    justify-content: center;
+    justify-items: center;
+  }
+
   .oxl-promo__amount {
     justify-content: center;
+    margin: 0;
   }
 
   .oxl-promo__action {
@@ -244,7 +406,8 @@
 
   .oxl-promo__actions {
     align-self: center;
-    width: min(100%, 260px);
+    width: min(100%, 250px);
+    min-width: 0;
   }
 }
 
@@ -258,24 +421,33 @@
   }
 
   .oxl-promo__content {
-    padding: 28px 20px;
+    padding: 12px;
+  }
+
+  .oxl-promo__copy {
+    grid-template-areas:
+      "eyebrow"
+      "amount"
+      "intro";
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
   }
 
   .oxl-promo__eyebrow {
-    padding: 8px 13px;
-    font-size: 10.5px;
+    padding: 6px 11px;
+    font-size: 10px;
     letter-spacing: 0.1em;
   }
 
   .oxl-promo__intro {
-    margin-top: 19px;
+    margin-top: 0;
   }
 
   .oxl-promo__amount {
     flex-direction: column;
     align-items: center;
     gap: 1px;
-    font-size: clamp(2rem, 10.5vw, 2.8rem);
+    font-size: clamp(1.65rem, 8.5vw, 2rem);
   }
 
   .oxl-promo__amount small {
@@ -295,13 +467,15 @@
 @media (prefers-reduced-motion: reduce) {
   .oxl-promo,
   .oxl-promo__eyebrow i,
-  .oxl-promo__amount {
+  .oxl-promo__amount span {
     animation: none;
   }
 
   .oxl-promo__action,
   .oxl-promo__action svg,
-  .oxl-promo__ecosystem {
+  .oxl-promo__info,
+  .oxl-promo__link-card {
     transition: none;
+    animation: none;
   }
 }

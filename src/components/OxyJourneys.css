@@ -3563,3 +3563,44 @@ a.oxj-history-item * {
   .oxj-rail .oxj-popover-btn.oxj-popover-logout { transition: none; }
 }
 
+/* Desktop sidebar resizing. The mobile drawer and collapsed rail keep fixed dimensions. */
+@media (min-width: 1024px) {
+  .oxj-app { --oxj-sidebar-width: 280px; }
+  .oxj-desktop-sidebar.expanded { width: var(--oxj-sidebar-width); }
+  .oxj-desktop-sidebar.expanded .oxj-sidebar { width: calc(var(--oxj-sidebar-width) - 2px); }
+  .oxj-workspace.sidebar-expanded { padding-left: var(--oxj-sidebar-width); }
+  .oxj-sidebar-resizer {
+    position: absolute;
+    z-index: 80;
+    top: 0;
+    right: 0;
+    width: 8px;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .oxj-sidebar-resizer::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 2px;
+    width: 3px;
+    height: 52px;
+    border-radius: 999px;
+    background: #c8cfe0;
+    opacity: 0;
+    transform: translateY(-50%);
+    transition: opacity .18s ease, background .18s ease;
+  }
+  .oxj-sidebar-resizer:hover::after,
+  .oxj-sidebar-resizer:focus-visible::after,
+  .oxj-app.is-sidebar-resizing .oxj-sidebar-resizer::after { opacity: 1; background: #7662e8; }
+  .oxj-app.is-sidebar-resizing,
+  .oxj-app.is-sidebar-resizing * { cursor: col-resize !important; user-select: none !important; }
+  .oxj-app.is-sidebar-resizing .oxj-desktop-sidebar,
+  .oxj-app.is-sidebar-resizing .oxj-workspace { transition: none !important; }
+}
+

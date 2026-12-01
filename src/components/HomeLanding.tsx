@@ -133,7 +133,7 @@ export default function HomeLanding({ onStart, onBusinessCard }: HomeLandingProp
         </section>
 
         <section className="hl-section hl-shell" aria-labelledby="hl-explore-title">
-          <h2 id="hl-explore-title">Explore OXY Journeys</h2>
+          <h2 id="hl-explore-title">Explore OXYJOURNEYS</h2>
           <div className="hl-cards">
             <TiltCard className="hl-card hl-card-life" onClick={() => onStart({ view: "life-cycle" })}>
               <span className="hl-card-icon">

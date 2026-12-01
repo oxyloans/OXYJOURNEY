@@ -775,8 +775,8 @@ export default function ChatBox({
                 <svg viewBox="0 0 24 24" fill="none"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg>
               </span>
               <div>
-                <strong>{headerTitle || activeConversation?.title || "OXY Journeys"}</strong>
-                <span className="cb-header-subtitle"><i aria-hidden="true" />{headerSubtitle || activeConversation?.subtitle || membersLabel}</span>
+                <strong>{headerTitle || activeConversation?.title || "OXYJOURNEYS"}</strong>
+                <span className="cb-header-subtitle">{headerSubtitle || activeConversation?.subtitle || membersLabel}</span>
               </div>
             </div>
             {headerAction}
@@ -794,10 +794,6 @@ export default function ChatBox({
                 <span className="cb-constellation-core"><svg viewBox="0 0 24 24" fill="none"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z" stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round" /></svg></span>
               </div>
               <div className="cb-hero-intro">
-                <span className="cb-hero-eyebrow">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z" /></svg>
-                  OXY Journey Assistant
-                </span>
                 <h1 className="cb-hero-title">
                   <span className="cb-hero-highlight">{fullWelcomeText}</span>
                 </h1>

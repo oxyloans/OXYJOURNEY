@@ -68,7 +68,7 @@ function usePathListener(setPath) {
 
 export default function App() {
   return (
-    <Suspense fallback={<main className="route-loading" role="status" aria-live="polite">Loading OXY Journeys…</main>}>
+    <Suspense fallback={<main className="route-loading" role="status" aria-live="polite">Loading OXYJOURNEYS…</main>}>
       <AppRoutes />
     </Suspense>
   );

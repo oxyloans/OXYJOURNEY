@@ -1767,3 +1767,37 @@ button.cb-person:hover .cb-person-cta,button.cb-person:focus-visible .cb-person-
 
 @media(max-width:760px){.cb-hero-constellation .cb-orbit-dot-one{--cb-orbit-radius:34px}.cb-hero-constellation .cb-orbit-dot-two{--cb-orbit-radius:29px}}
 @media(prefers-reduced-motion:reduce){.cb-hero-constellation .cb-orbit,.cb-hero-constellation .cb-orbit-dot{animation:none}.cb-hero-constellation .cb-orbit-dot-one{transform:translateX(var(--cb-orbit-radius))}.cb-hero-constellation .cb-orbit-dot-two{transform:rotate(180deg) translateX(var(--cb-orbit-radius))}}
+
+/* Keep the welcome content open; the prompt cards provide the visual grouping. */
+.cb-root .cb-hero-welcome::before {
+  display: none;
+  content: none;
+}
+
+/* Animated OXY-theme stroke for the chat composer. */
+.cb-root .cb-composer {
+  border: 3px solid transparent;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(115deg, #31d8c1, #5c3fe0, #bd73f2, #28dfc5, #6848e2) border-box;
+  background-size: 100% 100%, 300% 300%;
+  box-shadow: 0 0 0 2px rgba(104, 83, 214, .06), 0 10px 32px rgba(66, 53, 153, .13);
+  animation: cbComposerGradientStroke 4.5s ease-in-out infinite;
+}
+
+.cb-root .cb-composer:focus-within {
+  border-color: transparent;
+  box-shadow: 0 0 0 5px rgba(103, 85, 211, .14), 0 0 24px rgba(69, 210, 195, .15), 0 20px 50px rgba(57, 50, 126, .18), inset 0 1px 0 #fff;
+}
+
+@keyframes cbComposerGradientStroke {
+  0%, 100% { background-position: 0 0, 0% 50%; }
+  50% { background-position: 0 0, 100% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cb-root .cb-composer {
+    animation: none;
+    background-position: 0 0, 50% 50%;
+  }
+}

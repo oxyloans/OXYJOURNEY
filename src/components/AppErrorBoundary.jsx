@@ -30,7 +30,7 @@ export default class AppErrorBoundary extends React.Component {
         >
           <div style={{ maxWidth: "520px", textAlign: "center" }}>
             <h1 style={{ margin: 0, fontSize: "28px" }}>
-              OXY Journeys could not load.
+              OXYJOURNEYS could not load.
             </h1>
             <p
               style={{

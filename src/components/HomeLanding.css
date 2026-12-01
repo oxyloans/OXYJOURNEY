@@ -31,8 +31,19 @@ html:has(.hl-page){scroll-behavior:smooth}
 .hl-brand img{height:30px;width:auto;max-width:170px;object-fit:contain;object-position:left}
 .hl-brand-tagline{color:#7a8296;font-size:11.5px;font-weight:600;letter-spacing:.02em}
 .hl-nav{display:flex;align-items:center;gap:10px}
-.hl-assistant{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:1px solid #e2d5f5;border-radius:999px;background:#f5efff;color:#7244b0;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;transition:background .18s,box-shadow .18s,transform .18s}
-.hl-assistant:hover{background:#eee3fc;box-shadow:0 6px 16px rgba(114,68,176,.14);transform:translateY(-1px)}
+.hl-assistant{position:relative;display:inline-flex;height:42px;align-items:center;gap:8px;padding:0 17px;overflow:hidden;border:1px solid #d9caf2;border-radius:999px;background:#f5efff;color:#7244b0;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;isolation:isolate;box-shadow:inset 0 1px 0 rgba(255,255,255,.9);transition:border-color .42s cubic-bezier(.2,.8,.2,1),box-shadow .42s cubic-bezier(.2,.8,.2,1),color .32s ease,transform .32s ease}
+.hl-assistant::before{position:absolute;z-index:-1;top:50%;left:26px;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#7251ce,#5634ba);content:"";transform:translate(-50%,-50%) scale(0);transition:transform .52s cubic-bezier(.16,1,.3,1)}
+.hl-assistant:hover{border-color:#6947c5;color:#fff;box-shadow:0 9px 22px rgba(90,58,178,.24);transform:translateY(-1px)}
+.hl-assistant:hover::before{transform:translate(-50%,-50%) scale(7)}
+.hl-assistant-icon,.hl-assistant-label{position:relative;display:block;overflow:hidden}
+.hl-assistant-icon{width:18px;height:18px;flex:0 0 18px}
+.hl-assistant-label{height:20px;line-height:20px;white-space:nowrap}
+.hl-assistant-icon>span,.hl-assistant-label>span{display:flex;height:100%;align-items:center;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.hl-assistant-icon>span:nth-child(2),.hl-assistant-label>span:nth-child(2){position:absolute;top:100%;left:0}
+.hl-assistant-icon svg{display:block;transform-origin:center;filter:drop-shadow(0 2px 4px rgba(114,68,176,.18));transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.hl-assistant:hover .hl-assistant-icon>span,.hl-assistant:hover .hl-assistant-label>span{transform:translateY(-100%)}
+.hl-assistant:hover .hl-assistant-icon svg{transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){.hl-assistant,.hl-assistant::before,.hl-assistant-icon>span,.hl-assistant-label>span,.hl-assistant-icon svg{transition:none}.hl-assistant:hover::before{transform:translate(-50%,-50%) scale(7)}.hl-assistant:hover .hl-assistant-icon>span,.hl-assistant:hover .hl-assistant-label>span{transform:none}.hl-assistant:hover .hl-assistant-icon svg{transform:none}}
 .hl-account{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 11px;border:1px solid #e3e8f2;border-radius:999px;background:#fff;color:#4b5468;font:inherit;font-size:13px;font-weight:650;cursor:pointer;transition:border-color .18s,background .18s}
 .hl-account:hover{border-color:#c8d3ea;background:#f8faff}
 .hl-account.is-signed-in{cursor:default;color:#1b2233}
@@ -40,13 +51,13 @@ html:has(.hl-page){scroll-behavior:smooth}
 
 /* Hero */
 .hl-main{flex:1;padding-bottom:40px}
-.hl-hero{text-align:center;padding-top:64px;padding-bottom:12px}
+.hl-hero{text-align:center;padding-top:64px;padding-bottom:0}
 .hl-kicker{display:inline-block;margin:0 0 16px;padding:6px 14px;border-radius:999px;background:#eef3ff;color:#155eef;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
 .hl-hero h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.12;letter-spacing:-.025em;font-weight:800;color:#141a2b}
 .hl-sub{max-width:620px;margin:14px auto 0;color:#6b7387;font-size:16px;line-height:1.65}
 
-.hl-prompt{position:relative;display:flex;align-items:flex-end;gap:10px;max-width:760px;margin:30px auto 0;padding:14px 14px 14px 18px;border:1px solid #d9e0ee;border-radius:24px;background:#fff;box-shadow:0 2px 6px rgba(15,23,42,.04),0 18px 44px rgba(21,94,239,.08);text-align:left;transition:border-color .2s,box-shadow .2s}
-.hl-prompt:focus-within{border-color:#8fb0f7;box-shadow:0 0 0 4px rgba(21,94,239,.08),0 18px 44px rgba(21,94,239,.1)}
+.hl-prompt{position:relative;display:flex;align-items:flex-end;gap:10px;max-width:760px;margin:30px auto 0;padding:14px 14px 14px 18px;border:3px solid transparent;border-radius:24px;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(115deg,#31d8c1,#5c3fe0,#bd73f2,#28dfc5,#6848e2) border-box;background-size:100% 100%,300% 300%;box-shadow:0 0 0 2px rgba(104,83,214,.06),0 10px 32px rgba(66,53,153,.13);text-align:left;animation:hlPromptGradientStroke 4.5s ease-in-out infinite;transition:box-shadow .2s}
+.hl-prompt:focus-within{border-color:transparent;box-shadow:0 0 0 5px rgba(103,85,211,.14),0 0 24px rgba(69,210,195,.15),0 20px 50px rgba(57,50,126,.18)}
 .hl-prompt-icon{flex:0 0 auto;align-self:flex-start;padding-top:8px;color:#7c3aed}
 .hl-prompt textarea{flex:1;min-height:52px;max-height:180px;resize:none;border:0;outline:0;background:transparent;color:#1b2233;font:inherit;font-size:16px;line-height:1.55;padding:6px 0}
 .hl-prompt textarea::placeholder{color:#8a93a6}
@@ -66,7 +77,7 @@ html:has(.hl-page){scroll-behavior:smooth}
 
 
 /* Sections */
-.hl-loan-promo{padding-top:42px}
+.hl-loan-promo{padding-top:22px}
 .hl-section{padding-top:48px}
 .hl-section h2{margin:0 0 16px;font-size:22px;font-weight:800;letter-spacing:-.015em;color:#141a2b}
 .hl-section-head{margin-bottom:18px}
@@ -98,7 +109,7 @@ html:has(.hl-page){scroll-behavior:smooth}
   .hl-assistant{padding:8px 13px;font-size:12.5px}
   .hl-account span{display:none}
   .hl-hero{padding-top:40px}
-  .hl-loan-promo{padding-top:32px}
+  .hl-loan-promo{padding-top:18px}
   .hl-prompt{padding:12px 12px 12px 14px;border-radius:20px}
 }
 @media (max-width:980px){.hl-cards{grid-template-columns:repeat(2,minmax(0,300px))}}
@@ -112,4 +123,13 @@ html:has(.hl-page){scroll-behavior:smooth}
   .hl-hero h1{font-size:clamp(26px,8vw,34px)}
   .hl-quick{gap:8px}
   .hl-quick button{min-height:40px}
+}
+
+@keyframes hlPromptGradientStroke{
+  0%,100%{background-position:0 0,0% 50%}
+  50%{background-position:0 0,100% 50%}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .hl-prompt{animation:none;background-position:0 0,50% 50%}
 }

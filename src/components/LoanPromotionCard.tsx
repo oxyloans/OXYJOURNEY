@@ -1,9 +1,40 @@
-import { useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import EcosystemModal from "./EcosystemModal";
 import "./LoanPromotionCard.css";
 
 export default function LoanPromotionCard() {
-  const [ecosystemOpen, setEcosystemOpen] = useState(false);
+  const [ecosystemOpen, setEcosystemOpen] = useState(
+    () => window.location.hash === "#oxy-ecosystem",
+  );
+  const [ecosystemLinkOpen, setEcosystemLinkOpen] = useState(false);
+  const ecosystemHref = `${window.location.pathname}${window.location.search}#oxy-ecosystem`;
+  const ecosystemDisplayUrl = "oxyjourneys.com";
+
+  useEffect(() => {
+    const handleHashChange = () => {
+      setEcosystemOpen(window.location.hash === "#oxy-ecosystem");
+    };
+    window.addEventListener("hashchange", handleHashChange);
+    return () => window.removeEventListener("hashchange", handleHashChange);
+  }, []);
+
+  const openEcosystem = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    window.history.pushState({}, "", ecosystemHref);
+    setEcosystemLinkOpen(false);
+    setEcosystemOpen(true);
+  };
+
+  const closeEcosystem = () => {
+    if (window.location.hash === "#oxy-ecosystem") {
+      window.history.replaceState(
+        {},
+        "",
+        `${window.location.pathname}${window.location.search}`,
+      );
+    }
+    setEcosystemOpen(false);
+  };
 
   return (
     <>
@@ -24,57 +55,53 @@ export default function LoanPromotionCard() {
                 <i aria-hidden="true" />
                 Our primary business
               </span>
-              <p className="oxl-promo__intro">Loans from</p>
               <h2 id="oxl-promo-title" className="oxl-promo__amount">
-                <span>₹5,000</span>
-                <small>to</small>
-                <span>₹5,000 Crore</span>
+                <span>Loans</span>
               </h2>
+              <p className="oxl-promo__intro">
+                <span>From</span>
+                <strong>₹5,000</strong>
+                <small>to</small>
+                <strong>₹5,000 Crore</strong>
+              </p>
             </div>
 
             <div className="oxl-promo__actions">
-              <button
-                type="button"
-                className="oxl-promo__action"
-                onClick={() => {
-                  window.location.href = "/br-loan-application?utm=OxyJourneys";
-                }}
-                aria-label="Apply for an OXYLoans loan"
-              >
-                Apply Now
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
+              <div className="oxl-promo__action-row">
+                <button
+                  type="button"
+                  className="oxl-promo__action"
+                  onClick={() => {
+                    window.location.href = "/br-loan-application?utm=OxyJourneys";
+                  }}
+                  aria-label="Apply for an OXYLoans loan"
                 >
-                  <path d="M7 17 17 7" />
-                  <path d="M7 7h10v10" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                className="oxl-promo__ecosystem"
-                onClick={() => setEcosystemOpen(true)}
-                aria-haspopup="dialog"
-              >
-                Explore Ecosystem
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
+                  Apply Now
+                </button>
+                <button
+                  type="button"
+                  className="oxl-promo__info"
+                  onClick={() => setEcosystemLinkOpen((open) => !open)}
+                  aria-label="Show the OXY ecosystem link"
+                  aria-expanded={ecosystemLinkOpen}
+                  aria-controls="oxl-ecosystem-link"
                 >
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M8 12h8M12 8v8" />
-                </svg>
-              </button>
+                  <span aria-hidden="true">i</span>
+                </button>
+              </div>
+
+              {ecosystemLinkOpen && (
+                <div id="oxl-ecosystem-link" className="oxl-promo__link-card">
+                  <span>Complete OXY Ecosystem</span>
+                  <a href={ecosystemHref} onClick={openEcosystem}>
+                    <span className="oxl-promo__link-copy">
+                      <strong>Explore the OXY ecosystem</strong>
+                      <small>{ecosystemDisplayUrl}</small>
+                    </span>
+                    <span className="oxl-promo__link-action">Open</span>
+                  </a>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -82,7 +109,7 @@ export default function LoanPromotionCard() {
 
       <EcosystemModal
         isOpen={ecosystemOpen}
-        onClose={() => setEcosystemOpen(false)}
+        onClose={closeEcosystem}
       />
     </>
   );

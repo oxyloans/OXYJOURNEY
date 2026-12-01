@@ -433,7 +433,7 @@ export default function JourneyHome({ start }) {
       onLoadJourneys={loadJourneys}
       profile={{
         name: "My Profile",
-        subtitle: "OXY Journeys",
+        subtitle: "OXYJOURNEYS",
       }}
       onProfileClick={() => console.log("Open profile")}
     />

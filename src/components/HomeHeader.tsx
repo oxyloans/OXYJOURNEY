@@ -31,10 +31,10 @@ export default function HomeHeader({ onAssistant, onHome, onLoginSuccess, rightS
           <a
             className="hl-brand"
             href="/"
-            aria-label="OXY Journeys home"
+            aria-label="OXYJOURNEYS home"
             onClick={onHome ? event => { event.preventDefault(); onHome(); } : undefined}
           >
-            <img src={LOGO} width={340} height={63} decoding="async" alt="OXY Journeys" />
+            <img src={LOGO} width={340} height={63} decoding="async" alt="OXYJOURNEYS" />
             <span className="hl-brand-tagline">{TAGLINE}</span>
           </a>
 
@@ -42,8 +42,14 @@ export default function HomeHeader({ onAssistant, onHome, onLoginSuccess, rightS
             {navigation}
             {!navigation &&
             <button type="button" className="hl-assistant" onClick={onAssistant}>
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z" /></svg>
-              AI Dashboard
+              <span className="hl-assistant-icon" aria-hidden="true">
+                <span><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z" /></svg></span>
+                <span><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z" /></svg></span>
+              </span>
+              <span className="hl-assistant-label">
+                <span>AI Dashboard</span>
+                <span aria-hidden="true">AI Dashboard</span>
+              </span>
             </button>
             }
             <button

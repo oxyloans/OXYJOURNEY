@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   getLifeStageById,
   getPlatformById,
@@ -23,6 +23,7 @@ import JourneySidebar from "./JourneySidebar";
 import MobileJourneyHeader from "./MobileJourneyHeader";
 import PageNavigation from "./PageNavigation";
 import JourneyLoginModal from "./JourneyLoginModal";
+import { useResizableSidebar } from "../hooks/useResizableSidebar";
 import { getChatPresence, markSessionOwner } from "../services/sessionChatApi";
 import {
   getVibeCodeHistory,
@@ -172,6 +173,12 @@ export default function OxyJourneysLanding({
   const [desktopSidebarExpanded, setDesktopSidebarExpanded] = useState(
     initialSidebarExpanded
   );
+  const journeySidebar = useResizableSidebar({
+    storageKey: "oxyJourneysSidebarWidth",
+    initialWidth: 280,
+    minWidth: 240,
+    maxWidth: 420,
+  });
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
@@ -798,7 +805,7 @@ export default function OxyJourneysLanding({
   const conversations: ChatBoxConversation[] = [
     {
       id: "current-journey",
-      title: chatContext?.title || "OXY Journeys",
+      title: chatContext?.title || "OXYJOURNEYS",
       subtitle:
         chatContext?.subtitle ||
         (sessionId ? "Current AI journey" : "Start a new AI journey"),
@@ -887,7 +894,10 @@ const adapter: ChatBoxAdapter = {
   }
 
   return (
-    <div className="oxj-app">
+    <div
+      className={`oxj-app ${journeySidebar.isResizing ? "is-sidebar-resizing" : ""}`}
+      style={{ "--oxj-sidebar-width": `${journeySidebar.width}px` } as CSSProperties}
+    >
       <aside
         className={`oxj-desktop-sidebar ${
           desktopSidebarExpanded ? "expanded" : "collapsed"
@@ -924,6 +934,16 @@ const adapter: ChatBoxAdapter = {
           onNewJourney={newJourney}
           onProfileClick={onProfileClick || (() => setLoginOpen(true))}
         />
+        {desktopSidebarExpanded && (
+          <button
+            type="button"
+            className="oxj-sidebar-resizer"
+            onPointerDown={journeySidebar.beginResize}
+            onDoubleClick={journeySidebar.resetWidth}
+            aria-label="Resize journey sidebar"
+            title="Drag to resize. Double-click to reset."
+          />
+        )}
       </aside>
 
       {mobileNavOpen && (
@@ -1015,7 +1035,26 @@ const adapter: ChatBoxAdapter = {
             suggestions: true,
           }}
           sx={{ height: "100%" }}
-          headerAction={<div className="journey-header-actions"><PageNavigation page="dashboard" /><button type="button" className="oxj-home-partner-button" onClick={resetConversation} disabled={loading} aria-label="Start a new chat">+ New chat</button></div>}
+          headerAction={
+            <div className="journey-header-actions">
+              <PageNavigation page="dashboard" />
+              <button
+                type="button"
+                className="oxj-home-partner-button oxj-new-chat-button"
+                onClick={resetConversation}
+                disabled={loading}
+                aria-label="Start a new chat"
+              >
+                <svg className="oxj-new-chat-sparkle" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 2.75c.35 4.95 3.3 7.9 8.25 8.25-4.95.35-7.9 3.3-8.25 8.25C11.65 14.3 8.7 11.35 3.75 11 8.7 10.65 11.65 7.7 12 2.75Z" />
+                  <path d="M5.25 2.5c.1 1.55 1.03 2.48 2.58 2.58-1.55.1-2.48 1.03-2.58 2.58-.1-1.55-1.03-2.48-2.58-2.58 1.55-.1 2.48-1.03 2.58-2.58Z" />
+                  <path d="M18.9 16.65c.08 1.25.83 2 2.08 2.08-1.25.08-2 .83-2.08 2.08-.08-1.25-.83-2-2.08-2.08 1.25-.08 2-.83 2.08-2.08Z" />
+                </svg>
+                <span className="oxj-new-chat-label">New chat</span>
+                <i className="oxj-new-chat-particles" aria-hidden="true" />
+              </button>
+            </div>
+          }
           headerTitle={chatContext?.title || (mode === "life-cycle" ? (stage?.title || "Birth & Early Life") : mode === "profession" ? "Professions" : "OXY Journeys AI")}
           headerSubtitle={
             chatContext?.subtitle ||

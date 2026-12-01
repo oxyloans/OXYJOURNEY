@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { API_BASE_URL } from "../config";
 import { LOGO as OXYJOURNEYS_LOGO } from "../data/journeyData";
 import BorrowerLoginModal from "./BorrowerLoginModal";
+import { useResizableSidebar } from "../hooks/useResizableSidebar";
 
 const ASK_OXY_LOGO = new URL("../assets/askoxy-logo.png", import.meta.url).href;
 const TV_RADHAKRISHNA_LOGO = new URL(
@@ -11,7 +12,7 @@ const TV_RADHAKRISHNA_LOGO = new URL(
 
 const BASE_URL =
   typeof window !== "undefined" && window.location.hostname === "localhost"
-    ? "http://localhost:9876/api"
+    ? "https://meta.oxyloans.com/api"
     : API_BASE_URL;
 
 const BORROWER_PORTAL_URL = "https://oxyloans.com";
@@ -688,6 +689,12 @@ export default function SalariedBorrowerChatPage() {
   const [sidebarSearch, setSidebarSearch] = useState<string>("");
   const [selectedLoanId, setSelectedLoanId] = useState<string>("study_abroad");
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
+  const borrowerSidebar = useResizableSidebar({
+    storageKey: `oxyBorrowerSidebarWidth:${normalizedUtm || "oxyjourneys"}`,
+    initialWidth: isTvRadhakrishnaBrand ? 310 : 280,
+    minWidth: isTvRadhakrishnaBrand ? 260 : 240,
+    maxWidth: 420,
+  });
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState<boolean>(false);
 
   const validHistory = userHistory.filter(
@@ -1137,11 +1144,12 @@ export default function SalariedBorrowerChatPage() {
 
   return (
     <div
-      className="flex h-screen h-[100dvh] w-full overflow-hidden"
+      className={`bf-borrower-app ${isTvRadhakrishnaBrand ? "is-tv-radhakrishna" : ""} flex h-screen h-[100dvh] w-full overflow-hidden ${borrowerSidebar.isResizing ? "is-sidebar-resizing" : ""}`}
       style={{
         background: "#f4f5f7",
         fontFamily: "'Inter', system-ui, sans-serif",
-      }}
+        "--bf-sidebar-width": `${borrowerSidebar.width}px`,
+      } as React.CSSProperties}
     >
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
@@ -1152,6 +1160,278 @@ export default function SalariedBorrowerChatPage() {
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Keep the borrower flow visually native to the Life Journey / Professions dashboard. */
+        .bf-borrower-app {
+          background:
+            radial-gradient(circle at 32% 0%, rgba(1,84,245,.10), transparent 26%),
+            radial-gradient(circle at 94% 20%, rgba(124,58,237,.08), transparent 25%),
+            linear-gradient(180deg, #fbfcff 0%, #f7f9fc 100%) !important;
+          color: #1e293b;
+          font-family: "Manrope", "Inter", "Segoe UI", Arial, sans-serif !important;
+        }
+        .bf-borrower-app #borrower-sidebar {
+          width: 280px !important;
+          padding: 10px 14px 14px !important;
+          border-right-color: #e8ecf3 !important;
+          box-shadow: 1px 0 10px rgba(15, 23, 42, .035) !important;
+          border-radius: 0 !important;
+          background: #ffffff !important;
+        }
+        .bf-borrower-app #borrower-sidebar.bf-sidebar-collapsed { width: 58px !important; padding: 10px 6px !important; }
+        .bf-borrower-app #borrower-sidebar:not(.bf-sidebar-collapsed) { width: var(--bf-sidebar-width, 280px) !important; padding: 10px 14px 14px !important; }
+        .bf-borrower-app #borrower-sidebar img { height: 34px !important; max-width: 166px !important; }
+        .bf-borrower-app.is-tv-radhakrishna #borrower-sidebar:not(.bf-sidebar-collapsed) {
+          width: clamp(260px, var(--bf-sidebar-width, 310px), 34vw) !important;
+        }
+        .bf-borrower-app #borrower-sidebar .bf-brand-slot {
+          flex: 1 1 auto;
+          min-width: 0;
+          overflow: visible;
+        }
+        .bf-borrower-app.is-tv-radhakrishna #borrower-sidebar img.bf-brand-logo--tv {
+          width: min(100%, 225px) !important;
+          height: auto !important;
+          max-width: 225px !important;
+          min-height: 46px;
+          object-fit: contain !important;
+        }
+        .bf-borrower-app.is-tv-radhakrishna .bf-mobile-brand-logo {
+          width: min(210px, calc(100vw - 108px)) !important;
+          height: auto !important;
+          max-width: none !important;
+        }
+        .bf-borrower-app .bf-sidebar-search-input { height: 42px !important; padding-left: 40px !important; border: 1px solid transparent !important; border-radius: 999px !important; background: #f3f5fa !important; color: #1e293b !important; font-family: "Manrope", "Inter", sans-serif !important; font-size: 13px !important; font-weight: 550 !important; }
+        .bf-borrower-app .bf-sidebar-search-input:focus { border-color: #c3c8fa !important; background: #ffffff !important; box-shadow: 0 0 0 4px rgba(79,70,229,.10) !important; }
+        .bf-borrower-app .bf-sidebar-tabs { gap: 8px !important; margin: 10px 0 8px !important; }
+        .bf-borrower-app .bf-sidebar-tab { min-height: 48px !important; border: 0 !important; border-radius: 999px !important; background: #f3f5fa !important; color: #1e293b !important; font-family: "Manrope", "Inter", sans-serif !important; font-size: 13px !important; font-weight: 700 !important; box-shadow: none !important; }
+        .bf-borrower-app .bf-sidebar-tab:hover { background: #e8ecf6 !important; }
+        .bf-borrower-app .bf-sidebar-tab.bg-\[\#4338ca\] { background: linear-gradient(135deg,#4f46e5,#5b45e0) !important; color: #ffffff !important; box-shadow: 0 8px 18px -8px rgba(67,56,202,.55) !important; }
+        .bf-borrower-app .bf-sidebar-new { min-height: 40px !important; margin-bottom: 10px !important; border: 1px solid #d9dffc !important; border-radius: 999px !important; background: #f7f7ff !important; color: #4f46e5 !important; font-family: "Manrope", "Inter", sans-serif !important; font-size: 12.5px !important; font-weight: 700 !important; box-shadow: none !important; }
+        .bf-borrower-app .bf-sidebar-new:hover { background: #efefff !important; border-color: #c9c0f5 !important; }
+        .bf-borrower-app #borrower-sidebar .text-slate-400 { color: #64748b !important; }
+        .bf-borrower-app #borrower-sidebar .text-slate-700, .bf-borrower-app #borrower-sidebar .text-slate-800 { color: #1e293b !important; }
+        .bf-borrower-app #borrower-sidebar .text-indigo-600, .bf-borrower-app #borrower-sidebar .text-indigo-700 { color: #4f46e5 !important; }
+        @media (max-width: 767px) { .bf-borrower-app #borrower-sidebar:not(.bf-sidebar-collapsed) { width: min(88vw,325px) !important; padding: 10px 14px 14px !important; } }
+        @media (max-width: 767px) { .bf-borrower-app.is-tv-radhakrishna #borrower-sidebar:not(.bf-sidebar-collapsed) { width: min(92vw,340px) !important; } }
+        .bf-borrower-app .bf-sidebar-resizer { position: absolute; z-index: 80; top: 0; right: 0; display: block; width: 8px; height: 100%; padding: 0; border: 0; background: transparent; cursor: col-resize; touch-action: none; }
+        .bf-borrower-app .bf-sidebar-resizer::after { content: ""; position: absolute; top: 50%; right: 2px; width: 3px; height: 52px; border-radius: 999px; background: #c8cfe0; opacity: 0; transform: translateY(-50%); transition: opacity .18s ease, background .18s ease; }
+        .bf-borrower-app .bf-sidebar-resizer:hover::after, .bf-borrower-app .bf-sidebar-resizer:focus-visible::after, .bf-borrower-app.is-sidebar-resizing .bf-sidebar-resizer::after { opacity: 1; background: #7662e8; }
+        .bf-borrower-app.is-sidebar-resizing, .bf-borrower-app.is-sidebar-resizing * { cursor: col-resize !important; user-select: none !important; }
+        .bf-borrower-app.is-sidebar-resizing #borrower-sidebar { transition: none !important; }
+        @media (max-width: 767px) { .bf-borrower-app .bf-sidebar-resizer { display: none; } }
+        .bf-borrower-app #borrower-sidebar > div:first-child { gap: 8px !important; }
+        .bf-borrower-app #borrower-sidebar input:focus {
+          border-color: #c3c8fa !important;
+          box-shadow: 0 0 0 4px rgba(79, 70, 229, .10) !important;
+        }
+        .bf-borrower-app #borrower-sidebar button[class*="bg-\\[\\#4338ca\\]"] {
+          background: linear-gradient(135deg, #3f5bea, #5b45e0) !important;
+          box-shadow: 0 8px 18px -8px rgba(67, 56, 202, .55) !important;
+        }
+        .bf-borrower-app #borrower-sidebar .bf-sidebar-tab[class*="bg-[#4338ca]"] {
+          background: linear-gradient(135deg, #3f5bea, #5b45e0) !important;
+          color: #ffffff !important;
+          box-shadow: 0 8px 18px -8px rgba(67, 56, 202, .55) !important;
+        }
+        .bf-borrower-app #borrower-sidebar .bf-sidebar-tab[class*="bg-[#4338ca]"] span { color: #ffffff !important; }
+        .bf-borrower-app > div:last-child {
+          background: linear-gradient(180deg, #ffffff 0%, #fbfbff 100%) !important;
+        }
+        .bf-borrower-app > div:last-child > div:first-child {
+          background: rgba(255,255,255,.94) !important;
+          border-bottom-color: #ececf3 !important;
+          backdrop-filter: blur(14px);
+        }
+        .bf-borrower-app [style*="border-left: 3px solid"] {
+          border-left-color: #8b5cf6 !important;
+          background: #ffffff !important;
+          border: 1px solid #ececf4 !important;
+          border-left-width: 3px !important;
+          border-radius: 18px !important;
+          box-shadow: 0 8px 28px rgba(69, 50, 112, .06) !important;
+        }
+        .bf-borrower-app [style*="border-left: 3px solid"] .bf-label { color: #5b21b6 !important; }
+        .bf-borrower-app [style*="background: #1b2a41"] {
+          background: linear-gradient(135deg, #3f5bea, #5b45e0) !important;
+        }
+        .bf-borrower-app textarea:focus { box-shadow: none !important; }
+        .bf-borrower-app [style*="border: 1.5px solid #d9c9a8"] {
+          border-color: #d8dcef !important;
+          border-radius: 24px !important;
+          background: #ffffff !important;
+          box-shadow: 0 2px 6px rgba(15,23,42,.04), 0 12px 32px rgba(15,23,42,.06) !important;
+        }
+        .bf-borrower-app [style*="border: 1px solid #ddd2b8"] { border-color: #e0e3e9 !important; }
+        .bf-borrower-app [style*="color: #a9824f"] { color: #5b21b6 !important; }
+        .bf-borrower-app [style*="color: #6b6455"] { color: #727286 !important; }
+        .bf-borrower-app [style*="background: #a9824f"] { background: linear-gradient(135deg, #6d28d9, #4f7eea) !important; }
+        .bf-borrower-app [style*="color: #1b2a41"] { color: #202123 !important; }
+        .bf-borrower-app button[class*="border-[#d9c9a8]"] { border-color: #e0e3e9 !important; color: #5d6677 !important; }
+        .bf-borrower-app .bf-transcript > div { max-width: 820px !important; }
+        .bf-borrower-app .bf-assistant-message {
+          position: relative;
+          min-height: 46px;
+          padding: 2px 0 0 44px !important;
+          border: 0 !important;
+          border-radius: 0 !important;
+          background: transparent !important;
+          box-shadow: none !important;
+          color: #1e293b !important;
+          font-family: "Manrope", "Inter", sans-serif !important;
+        }
+        .bf-borrower-app .bf-assistant-avatar {
+          position: absolute;
+          top: 0;
+          left: 0;
+          display: grid;
+          width: 38px;
+          height: 38px;
+          place-items: center;
+          border: 1px solid #cfc4ff;
+          border-radius: 13px;
+          background: linear-gradient(145deg, #f2edff, #eaf2ff);
+          color: #7156cc;
+          font-size: 22px;
+          line-height: 1;
+          box-shadow: 0 6px 16px rgba(82,66,189,.12), inset 0 1px 0 #fff;
+        }
+        .bf-borrower-app .bf-assistant-message .bf-label {
+          margin: 0 0 6px !important;
+          color: #7352dc !important;
+          font-size: 10px !important;
+          font-weight: 800 !important;
+          letter-spacing: .11em !important;
+        }
+        .bf-borrower-app .bf-assistant-message > div:last-child {
+          color: #33415e !important;
+          font-size: 15px !important;
+          line-height: 1.7 !important;
+          margin: 0 !important;
+          text-align: left !important;
+        }
+        .bf-borrower-app .bf-assistant-message > div:first-of-type { min-height: 24px; align-items: center !important; }
+        .bf-borrower-app .bf-user-message {
+          border: 1px solid #cfc4ff !important;
+          border-radius: 20px 20px 6px 20px !important;
+          background: linear-gradient(135deg, #f6f3ff, #eef3ff) !important;
+          color: #453b86 !important;
+          box-shadow: 0 8px 22px rgba(91,79,207,.08) !important;
+        }
+        .bf-borrower-app .bf-composer-wrap { width: min(860px,100%) !important; max-width: 860px !important; }
+        .bf-borrower-app .bf-composer {
+          min-height: 56px;
+          padding: 8px 8px 8px 16px !important;
+          border: 1px solid #d9d6ef !important;
+          border-radius: 24px !important;
+          background: #ffffff !important;
+          box-shadow: 0 2px 6px rgba(15,23,42,.04), 0 12px 32px rgba(15,23,42,.06) !important;
+        }
+        .bf-borrower-app .bf-composer:focus-within { border-color: #a78bfa !important; box-shadow: 0 0 0 4px rgba(139,92,246,.10), 0 12px 32px rgba(15,23,42,.08) !important; }
+        .bf-borrower-app .bf-composer textarea { min-height: 42px; padding: 9px 4px !important; color: #202123 !important; font-size: 15px !important; }
+        .bf-borrower-app .bf-composer textarea::placeholder { color: #8993a7 !important; }
+        .bf-borrower-app .bf-composer > button { border-radius: 12px !important; }
+        .bf-borrower-app .bf-composer > button:last-child { background: linear-gradient(135deg,#6d5ce7,#4f7eea) !important; color: #fff !important; box-shadow: none !important; }
+        .bf-borrower-app .bf-composer > button:first-child { background: #f4f2f8 !important; color: #5b21b6 !important; border-color: #e0e3e9 !important; }
+        .bf-borrower-app .bf-prefill {
+          border-color: #e0dff0 !important;
+          border-radius: 14px !important;
+          background: #ffffff !important;
+          color: #5d6677 !important;
+          box-shadow: 0 3px 10px rgba(31,24,55,.05) !important;
+        }
+        .bf-borrower-app .bf-prefill:hover,
+        .bf-borrower-app .bf-prefill:focus-visible {
+          border-color: #c9c0f5 !important;
+          background: #faf9ff !important;
+          color: #5e4bd1 !important;
+          box-shadow: 0 7px 16px rgba(91,79,207,.12) !important;
+        }
+        .bf-borrower-app .bf-new-app-backdrop { background: rgba(37,28,84,.34) !important; backdrop-filter: blur(5px); }
+        .bf-borrower-app .bf-new-app-modal { max-width: 430px !important; padding: 26px !important; border: 1px solid #e7e3f3 !important; border-top: 0 !important; border-radius: 22px !important; background: #ffffff !important; box-shadow: 0 24px 70px rgba(31,24,55,.22) !important; }
+        .bf-borrower-app .bf-new-app-title { color: #171720 !important; font-family: "Manrope", "Inter", sans-serif !important; font-size: 20px !important; font-weight: 750 !important; letter-spacing: -.02em; }
+        .bf-borrower-app .bf-new-app-copy { color: #727286 !important; font-size: 14px !important; }
+        .bf-borrower-app .bf-new-app-cancel { border: 1px solid #e0e3e9 !important; border-radius: 12px !important; background: #ffffff !important; color: #5d6677 !important; }
+        .bf-borrower-app .bf-new-app-cancel:hover { border-color: #c9c0f5 !important; background: #faf9ff !important; color: #5e4bd1 !important; }
+        .bf-borrower-app .bf-new-app-start { border: 0 !important; border-radius: 12px !important; background: linear-gradient(135deg,#6d28d9,#4f7eea) !important; box-shadow: 0 8px 18px rgba(91,79,207,.20) !important; }
+        .bf-borrower-app .bf-new-app-start:hover { box-shadow: 0 10px 24px rgba(91,79,207,.28) !important; transform: translateY(-1px); }
+        .bf-borrower-app [style*="border-top: 1px solid #e4e7eb"] { border-top-color: #e8ecf3 !important; }
+        .bf-borrower-app .bf-back-home {
+          min-height: 42px !important;
+          padding: 0 18px !important;
+          border-color: #ded8ff !important;
+          border-radius: 16px !important;
+          background: #faf9ff !important;
+          color: #4338ca !important;
+          box-shadow: 0 5px 16px rgba(91,79,207,.07) !important;
+          font-size: 13px !important;
+          font-weight: 700 !important;
+        }
+        .bf-borrower-app .bf-back-home:hover { background: #f3f0ff !important; border-color: #c9c0f5 !important; color: #5b21b6 !important; }
+        .bf-borrower-app .bf-header-ai { display: grid; flex: 0 0 40px; width: 40px; height: 40px; place-items: center; border: 1px solid #cfc4ff; border-radius: 14px; background: linear-gradient(145deg,#f2edff,#eaf2ff); color: #7156cc; box-shadow: 0 6px 16px rgba(82,66,189,.10), inset 0 1px 0 #fff; }
+        .bf-borrower-app .bf-header-ai svg { width: 20px; height: 20px; }
+        .bf-borrower-app .bf-header-copy { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+        .bf-borrower-app .bf-header-copy strong { overflow: hidden; color: #191927; font-size: 14px; font-weight: 750; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+        .bf-borrower-app .bf-header-copy small { display: flex; align-items: center; gap: 6px; color: #727286; font-size: 11px; font-weight: 550; }
+        .bf-borrower-app .bf-header-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #34c98f; box-shadow: 0 0 0 3px rgba(52,201,143,.11); }
+        .bf-borrower-app .bf-language-switcher {
+          display: inline-flex !important;
+          align-items: center;
+          gap: 3px !important;
+          padding: 4px !important;
+          border: 1px solid #e0e3e9 !important;
+          border-radius: 12px !important;
+          background: #ffffff !important;
+          box-shadow: 0 4px 12px rgba(31,24,55,.06) !important;
+        }
+        .bf-borrower-app .bf-language-switcher button {
+          min-width: 38px;
+          min-height: 28px;
+          padding: 4px 8px !important;
+          border-radius: 8px !important;
+          color: #727286 !important;
+          font-size: 11px !important;
+        }
+        .bf-borrower-app .bf-language-switcher button[style*="background: rgb(27, 42, 65)"],
+        .bf-borrower-app .bf-language-switcher button[style*="background: #1b2a41"] {
+          background: linear-gradient(135deg, #6d28d9, #4f7eea) !important;
+          color: #ffffff !important;
+          box-shadow: 0 4px 10px rgba(91,79,207,.20) !important;
+        }
+        .bf-borrower-app .bf-journey-loader { display: flex; align-items: flex-start; gap: 14px; padding: 6px 2px; }
+        .bf-borrower-app .bf-journey-loader__emblem { position: relative; display: grid; place-items: center; flex: 0 0 46px; width: 46px; height: 46px; border-radius: 15px; background: linear-gradient(145deg, #eeeaff, #e9f2ff); color: #7156cc; }
+        .bf-borrower-app .bf-journey-loader__emblem::before { content: ""; position: absolute; inset: -3px; border: 1.5px solid transparent; border-top-color: #a699e7; border-right-color: #d1c7f3; border-radius: 18px; animation: bfJourneyOrbit 2.4s linear infinite; }
+        .bf-borrower-app .bf-journey-loader__emblem svg { width: 23px; height: 23px; animation: bfJourneyGlow 2.4s ease-in-out infinite; }
+        .bf-borrower-app .bf-journey-loader__copy { min-width: 0; flex: 1; }
+        .bf-borrower-app .bf-journey-loader__copy strong { display: block; color: #53476c; font-size: 12px; line-height: 1.7; }
+        .bf-borrower-app .bf-journey-loader__copy > span { display: block; margin: 2px 0 12px; color: #9b91af; font-size: 10px; line-height: 1.7; }
+        .bf-borrower-app .bf-journey-loader__shimmer { display: grid; gap: 6px; max-width: 215px; }
+        .bf-borrower-app .bf-journey-loader__shimmer i { display: block; height: 5px; border-radius: 9px; background: linear-gradient(90deg,#efedf6 0%,#e4dcfa 50%,#efedf6 100%); background-size: 200% 100%; animation: bfJourneyShimmer 2.2s ease-in-out infinite; }
+        .bf-borrower-app .bf-journey-loader__shimmer i:nth-child(2) { width: 65%; animation-delay: .3s; }
+        @keyframes bfJourneyOrbit { to { transform: rotate(360deg); } }
+        @keyframes bfJourneyGlow { 50% { opacity: .6; transform: scale(.93); } }
+        @keyframes bfJourneyShimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+        @media (prefers-reduced-motion: reduce) { .bf-borrower-app .bf-journey-loader__emblem::before, .bf-borrower-app .bf-journey-loader__emblem svg, .bf-borrower-app .bf-journey-loader__shimmer i { animation: none; } }
+        .bf-borrower-app .bf-journeys-response-loader { display: flex; min-width: min(310px, 100%); flex-direction: column; align-items: flex-start; gap: 10px; padding: 5px 0 3px; color: #6650cc; }
+        .bf-borrower-app .bf-journeys-generation-copy { display: flex; width: min(290px, 72vw); min-width: 210px; flex-direction: column; gap: 10px; }
+        .bf-borrower-app .bf-journeys-thinking-text { display: block; min-height: 24px; background: linear-gradient(100deg,#8b80a7 0%,#674ad8 38%,#3176e8 66%,#8b80a7 100%); background-size: 240% 100%; background-clip: text; color: transparent; font-size: 15.5px; font-weight: 650; letter-spacing: -.012em; line-height: 1.45; animation: bfJourneysPhrase .42s cubic-bezier(.22,.8,.3,1) both, bfJourneysInk 2.6s linear infinite; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .bf-borrower-app .bf-journeys-progress { position: relative; display: block; width: 100%; height: 16px; }
+        .bf-borrower-app .bf-journeys-progress::before { content: ""; position: absolute; top: 7px; right: 5px; left: 5px; height: 2px; border-radius: 999px; background: linear-gradient(90deg,rgba(109,76,224,.15),rgba(75,117,233,.38),rgba(45,204,159,.2)); box-shadow: 0 1px 0 rgba(255,255,255,.9); }
+        .bf-borrower-app .bf-journeys-progress::after { content: ""; position: absolute; top: 5px; left: 5px; width: 35%; height: 6px; border-radius: 999px; background: linear-gradient(90deg,transparent,rgba(104,77,220,.26),rgba(55,120,237,.14),transparent); filter: blur(3px); animation: bfJourneysGlow 2.7s ease-in-out infinite; }
+        .bf-borrower-app .bf-journeys-node { position: absolute; top: 4px; z-index: 1; width: 8px; height: 8px; border: 2px solid #f9faff; border-radius: 50%; background: #c4baf2; box-shadow: 0 0 0 1px rgba(112,85,215,.2); }
+        .bf-borrower-app .bf-journeys-node-one { left: 4px; } .bf-borrower-app .bf-journeys-node-two { left: 50%; transform: translateX(-50%); background: #9eb9ef; } .bf-borrower-app .bf-journeys-node-three { right: 4px; background: #8ddbc8; }
+        .bf-borrower-app .bf-journeys-runner { position: absolute; z-index: 2; top: -1px; left: 0; display: grid; width: 18px; height: 18px; place-items: center; border: 1px solid rgba(179,166,242,.9); border-radius: 7px; color: #fff; background: linear-gradient(135deg,#7652e4,#3c7aee 68%,#3cc6c1); box-shadow: 0 5px 14px rgba(78,65,190,.28),0 0 0 4px rgba(111,82,221,.07); animation: bfJourneysTravel 2.7s cubic-bezier(.55,0,.35,1) infinite; }
+        .bf-borrower-app .bf-journeys-runner svg { width: 11px; height: 11px; animation: bfJourneysSpark 1.35s ease-in-out infinite; }
+        .bf-borrower-app .bf-journeys-thinking-note { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 5px 10px; border: 1px solid #e3def8; border-radius: 999px; color: #75699a; background: rgba(247,245,255,.9); font-size: 10.5px; font-weight: 650; line-height: 1.2; animation: bfJourneysPhrase .35s ease both; }
+        .bf-borrower-app .bf-journeys-thinking-note::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #7352dc; box-shadow: 0 0 0 3px rgba(115,82,220,.11); animation: bfJourneysNotePulse 1.6s ease-in-out infinite; }
+        @keyframes bfJourneysPhrase { from { opacity: 0; transform: translateY(5px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+        @keyframes bfJourneysInk { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+        @keyframes bfJourneysTravel { 0% { left: 0; transform: scale(.88); } 15% { transform: scale(1); } 85% { transform: scale(1); } 100% { left: calc(100% - 18px); transform: scale(.88); } }
+        @keyframes bfJourneysGlow { 0% { left: 2%; opacity: .25; } 50% { opacity: 1; } 100% { left: 63%; opacity: .25; } }
+        @keyframes bfJourneysSpark { 0%,100% { transform: rotate(0) scale(.88); opacity: .8; } 50% { transform: rotate(90deg) scale(1.08); opacity: 1; } }
+        @keyframes bfJourneysNotePulse { 50% { opacity: .42; transform: scale(.72); } }
+        @media (max-width: 640px) { .bf-borrower-app .bf-journeys-response-loader { min-width: 0; gap: 8px; } .bf-borrower-app .bf-journeys-generation-copy { width: min(250px,68vw); min-width: 175px; gap: 8px; } .bf-borrower-app .bf-journeys-thinking-text { min-height: 21px; font-size: 14px; } .bf-borrower-app .bf-journeys-progress { height: 14px; } .bf-borrower-app .bf-journeys-node { top: 3px; } .bf-borrower-app .bf-journeys-runner { top: -2px; } }
+        @media (prefers-reduced-motion: reduce) { .bf-borrower-app .bf-journeys-thinking-text, .bf-borrower-app .bf-journeys-runner, .bf-borrower-app .bf-journeys-runner svg, .bf-borrower-app .bf-journeys-progress::after, .bf-borrower-app .bf-journeys-thinking-note, .bf-borrower-app .bf-journeys-thinking-note::before { animation: none; } }
       `}</style>
 
       {mobileSidebarOpen && (
@@ -1166,7 +1446,7 @@ export default function SalariedBorrowerChatPage() {
       {/* Clean, Modern Sidebar matching reference design */}
       <div
         id="borrower-sidebar"
-        className={`${mobileSidebarOpen ? "flex" : "hidden"} fixed inset-y-0 left-0 z-50 w-[min(88vw,325px)] flex-col md:relative md:inset-auto md:z-auto md:flex ${
+        className={`bf-sidebar ${sidebarCollapsed ? "bf-sidebar-collapsed" : ""} ${mobileSidebarOpen ? "flex" : "hidden"} fixed inset-y-0 left-0 z-50 w-[min(88vw,325px)] flex-col md:relative md:inset-auto md:z-auto md:flex ${
           sidebarCollapsed ? "md:w-[68px]" : "md:w-[300px] lg:w-[325px]"
         } shrink-0 p-3.5 bg-white border-r border-[#e5e7eb] justify-between overflow-hidden shadow-[2px_0_12px_rgba(0,0,0,0.08)] md:shadow-[2px_0_12px_rgba(0,0,0,0.02)] transition-all duration-200`}
       >
@@ -1232,14 +1512,14 @@ export default function SalariedBorrowerChatPage() {
           <div className="flex flex-col gap-2.5 min-h-0 flex-1 overflow-hidden">
             {/* Brand Header & Collapse Icon */}
             <div className="flex items-center justify-between pb-2 shrink-0">
-              <div className="flex min-w-0 items-center gap-1.5">
+              <div className="bf-brand-slot flex min-w-0 items-center gap-1.5">
                 {brandLogo ? (
                   <img
                     src={brandLogo}
                     alt={brandName}
-                    className={`block w-auto object-contain object-left ${
+                    className={`bf-brand-logo block w-auto object-contain object-left ${
                       isTvRadhakrishnaBrand
-                        ? "h-12 max-w-[235px]"
+                        ? "bf-brand-logo--tv h-12 max-w-[235px]"
                         : isAskOxyBrand
                           ? "h-12 max-w-[235px]"
                           : "h-9 max-w-[210px]"
@@ -1270,7 +1550,7 @@ export default function SalariedBorrowerChatPage() {
             </div>
 
             {/* Pill Search Bar */}
-            <div className="relative flex items-center w-full mb-1 shrink-0">
+            <div className="bf-sidebar-search relative flex items-center w-full mb-1 shrink-0">
               <span className="absolute left-3.5 text-slate-400 text-xs pointer-events-none">
                 🔍
               </span>
@@ -1283,7 +1563,7 @@ export default function SalariedBorrowerChatPage() {
                     ? "Search loan products..."
                     : "Search applications..."
                 }
-                className="w-full pl-9 pr-7 py-2 bg-slate-100/80 hover:bg-slate-100 focus:bg-white text-slate-800 placeholder-slate-400 text-[13px] rounded-full border border-transparent focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100 outline-none transition-all"
+                className="bf-sidebar-search-input w-full pl-9 pr-7 py-2 bg-slate-100/80 hover:bg-slate-100 focus:bg-white text-slate-800 placeholder-slate-400 text-[13px] rounded-full border border-transparent focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100 outline-none transition-all"
               />
               {sidebarSearch && (
                 <button
@@ -1297,11 +1577,11 @@ export default function SalariedBorrowerChatPage() {
             </div>
 
             {/* Segmented Pill Tabs: Loans & History */}
-            <div className="flex items-center gap-2 mb-1 shrink-0">
+            <div className="bf-sidebar-tabs flex items-center gap-2 mb-1 shrink-0">
               <button
                 type="button"
                 onClick={() => setSidebarView("loans")}
-                className={`flex-1 py-2 px-3 rounded-full text-[13px] font-semibold transition-all cursor-pointer text-center ${
+                className={`bf-sidebar-tab flex-1 py-2 px-3 rounded-full text-[13px] font-semibold transition-all cursor-pointer text-center ${
                   sidebarView === "loans"
                     ? "bg-[#4338ca] text-white shadow-xs"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900"
@@ -1323,7 +1603,7 @@ export default function SalariedBorrowerChatPage() {
                   fetchUserHistory(storedUid);
                   setSidebarView("history");
                 }}
-                className={`flex-1 py-2 px-3 rounded-full text-[13px] font-semibold transition-all cursor-pointer text-center flex items-center justify-center gap-1.5 ${
+                className={`bf-sidebar-tab flex-1 py-2 px-3 rounded-full text-[13px] font-semibold transition-all cursor-pointer text-center flex items-center justify-center gap-1.5 ${
                   sidebarView === "history"
                     ? "bg-[#4338ca] text-white shadow-xs"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900"
@@ -1348,7 +1628,7 @@ export default function SalariedBorrowerChatPage() {
             <button
               type="button"
               onClick={() => setShowNewChatDialog(true)}
-              className="flex items-center justify-center gap-1.5 w-full py-1.5 px-3 rounded-full text-[12px] font-semibold text-indigo-700 bg-indigo-50/70 hover:bg-indigo-100/70 border border-indigo-200/50 transition-all cursor-pointer mb-2 shadow-2xs shrink-0"
+              className="bf-sidebar-new flex items-center justify-center gap-1.5 w-full py-1.5 px-3 rounded-full text-[12px] font-semibold text-indigo-700 bg-indigo-50/70 hover:bg-indigo-100/70 border border-indigo-200/50 transition-all cursor-pointer mb-2 shadow-2xs shrink-0"
             >
               <span className="text-[14px] leading-none font-bold">+</span>
               <span>New Application</span>
@@ -1621,6 +1901,16 @@ export default function SalariedBorrowerChatPage() {
             </div>
           </div>
         )}
+        {!sidebarCollapsed && (
+          <button
+            type="button"
+            className="bf-sidebar-resizer"
+            onPointerDown={borrowerSidebar.beginResize}
+            onDoubleClick={borrowerSidebar.resetWidth}
+            aria-label="Resize borrower sidebar"
+            title="Drag to resize. Double-click to reset."
+          />
+        )}
       </div>
 
       <div className="flex min-h-0 flex-col flex-1 min-w-0">
@@ -1650,7 +1940,7 @@ export default function SalariedBorrowerChatPage() {
                 <img
                   src={brandLogo}
                   alt={brandName}
-                  className={`block w-auto object-contain object-left ${
+                  className={`bf-mobile-brand-logo block w-auto object-contain object-left ${
                     isTvRadhakrishnaBrand
                       ? "h-9 max-w-[180px] sm:h-10 sm:max-w-[220px]"
                       : isAskOxyBrand
@@ -1664,16 +1954,13 @@ export default function SalariedBorrowerChatPage() {
                 </span>
               )}
             </div>
-            <div className="hidden min-w-0 items-center gap-1.5 md:flex">
-              <span
-                className="inline-block w-[6px] h-[6px] rounded-full"
-                style={{
-                  background:
-                    connectionError || isClosed ? "#a3452f" : "#3f7a5c",
-                }}
-              />
-              <span className="truncate text-[12px]" style={{ color: "#6b6455" }}>
-                {headerLabel}
+            <div className="hidden min-w-0 items-center gap-3 md:flex">
+              <span className="bf-header-ai" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="m12 4 2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2L12 4Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
+              </span>
+              <span className="bf-header-copy">
+                <strong>{headerLabel}</strong>
+                <small><i className="bf-header-status-dot" style={connectionError || isClosed ? { background: "#ef6b5b", boxShadow: "0 0 0 3px rgba(239,107,91,.11)" } : undefined} />Loan Journey</small>
               </span>
             </div>
           </div>
@@ -1695,7 +1982,7 @@ export default function SalariedBorrowerChatPage() {
               onClick={() => {
                 window.location.href = "/";
               }}
-              className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 text-[12px] font-semibold text-slate-700 shadow-xs transition-colors hover:bg-slate-50 hover:text-slate-900 sm:px-3"
+              className="bf-back-home flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 text-[12px] font-semibold text-slate-700 shadow-xs transition-colors hover:bg-slate-50 hover:text-slate-900 sm:px-3"
               title="Go to OxyJourneys Home Landing Page"
             >
               <span>←</span>
@@ -1727,7 +2014,7 @@ export default function SalariedBorrowerChatPage() {
         )}
 
         {/* Transcript */}
-        <div className="min-h-0 flex-1 overflow-y-auto py-4 overscroll-contain md:py-8" ref={scrollRef}>
+        <div className="bf-transcript min-h-0 flex-1 overflow-y-auto py-4 overscroll-contain md:py-8" ref={scrollRef}>
           {messages.map((m, i) => (
             <div
               key={i}
@@ -1735,21 +2022,22 @@ export default function SalariedBorrowerChatPage() {
             >
               {m.role === "ASSISTANT" ? (
                 <div
-                  className="pl-3 md:pl-4 pr-3 md:pr-4 py-3 rounded-r-lg"
+                  className="bf-assistant-message pl-3 md:pl-4 pr-3 md:pr-4 py-3 rounded-r-lg"
                   style={{
                     borderLeft: "3px solid #a9824f",
                     background: "#fafafa",
                   }}
                 >
+                  <span className="bf-assistant-avatar" aria-hidden="true">✧</span>
                   <div className="flex items-center justify-between mb-1.5 gap-2">
                     <div
                       className="bf-label text-[10px] font-semibold"
                       style={{ color: "#a9824f" }}
                     >
-                      {ui.assistantNote}
+                      OXY AI
                     </div>
                     {i === 0 && (
-                      <div className="flex items-center gap-1 bg-white px-2 py-0.5 rounded-md border border-[#ddd2b8] shadow-xs">
+                      <div className="bf-language-switcher flex items-center gap-1 bg-white px-2 py-0.5 rounded-md border border-[#ddd2b8] shadow-xs">
                         <span className="text-[11px] text-[#6b6455] font-medium mr-0.5">
                           🌐
                         </span>
@@ -1758,7 +2046,7 @@ export default function SalariedBorrowerChatPage() {
                             key={opt.key}
                             type="button"
                             onClick={() => setLanguage(opt.key)}
-                            className="px-2 py-0.5 rounded text-[11px] font-semibold transition-colors cursor-pointer"
+                            className="bf-language-button px-2 py-0.5 rounded text-[11px] font-semibold transition-colors cursor-pointer"
                             style={{
                               background:
                                 language === opt.key
@@ -1784,7 +2072,7 @@ export default function SalariedBorrowerChatPage() {
               ) : (
                 <div className="flex justify-end">
                   <div
-                    className="px-3.5 py-2.5 text-[14px] md:text-[14.5px] leading-relaxed max-w-[85%] md:max-w-[480px] whitespace-pre-wrap text-white"
+                    className="bf-user-message px-3.5 py-2.5 text-[14px] md:text-[14.5px] leading-relaxed max-w-[85%] md:max-w-[480px] whitespace-pre-wrap text-white"
                     style={{
                       background: "#1b2a41",
                       borderRadius: "8px 8px 2px 8px",
@@ -1799,19 +2087,19 @@ export default function SalariedBorrowerChatPage() {
 
           {(sending || uploading) && (
             <div className="w-full max-w-[700px] mx-auto mb-5 px-4 md:px-7">
-              <div
-                className="pl-3 md:pl-4"
-                style={{ borderLeft: "2.5px solid #ddd2b8" }}
-              >
-                <div
-                  className="bf-label text-[9.5px] mb-1"
-                  style={{ color: "#a39a86" }}
-                >
-                  {ui.assistantNote}
+              <div className="bf-journeys-response-loader" role="status" aria-label="OXY AI is preparing a response">
+                <div className="bf-journeys-generation-copy">
+                  <span className="bf-journeys-thinking-text">{uploading ? ui.verifying : "Listening to what matters"}</span>
+                  <span className="bf-journeys-progress" aria-hidden="true">
+                    <i className="bf-journeys-node bf-journeys-node-one" />
+                    <i className="bf-journeys-node bf-journeys-node-two" />
+                    <i className="bf-journeys-node bf-journeys-node-three" />
+                    <span className="bf-journeys-runner">
+                      <svg viewBox="0 0 24 24" fill="none"><path d="m12 4 2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2L12 4Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
+                    </span>
+                  </span>
                 </div>
-                <div className="text-[14px]" style={{ color: "#8c8474" }}>
-                  {uploading ? ui.verifying : ui.processing}
-                </div>
+                <span className="bf-journeys-thinking-note">{uploading ? "Checking your documents and continuing the journey" : "Processing your input"}</span>
               </div>
             </div>
           )}
@@ -1884,7 +2172,7 @@ export default function SalariedBorrowerChatPage() {
           className="shrink-0 px-3 pb-2 pt-2.5 sm:px-4 md:px-7 md:pb-6 md:pt-4"
           style={{ background: "#ffffff", borderTop: "1px solid #e4e7eb", paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
         >
-          <div className="w-full max-w-[700px] mx-auto">
+          <div className="bf-composer-wrap w-full max-w-[700px] mx-auto">
             {pendingFiles.length > 0 && (
               <div className="mb-2 flex flex-wrap gap-2">
                 {pendingFiles.map((file, index) => (
@@ -1939,7 +2227,7 @@ export default function SalariedBorrowerChatPage() {
                       type="button"
                       onClick={() => handlePillClick(pill)}
                       title="Click to select this response"
-                      className="px-3 py-1.5 text-[12px] md:text-[12.5px] font-medium rounded-full bg-white border border-[#d9c9a8] text-[#1b2a41] hover:bg-[#1b2a41] hover:text-white hover:border-[#1b2a41] transition-all whitespace-nowrap shadow-sm shrink-0 flex items-center gap-1.5 active:scale-95 cursor-pointer"
+                      className="bf-prefill px-3 py-1.5 text-[12px] md:text-[12.5px] font-medium rounded-full bg-white border border-[#d9c9a8] text-[#1b2a41] hover:bg-[#1b2a41] hover:text-white hover:border-[#1b2a41] transition-all whitespace-nowrap shadow-sm shrink-0 flex items-center gap-1.5 active:scale-95 cursor-pointer"
                     >
                       <span className="text-[11px] opacity-70">💬</span>
                       <span>{pill}</span>
@@ -1949,7 +2237,7 @@ export default function SalariedBorrowerChatPage() {
               )}
 
             <div
-              className="flex items-end gap-2.5 px-3 py-2 rounded-xl transition-shadow"
+              className="bf-composer flex items-end gap-2.5 px-3 py-2 rounded-xl transition-shadow"
               style={{
                 border: "1.5px solid #d9c9a8",
                 background: "#fafafa",
@@ -2104,7 +2392,7 @@ export default function SalariedBorrowerChatPage() {
       {/* New application confirmation */}
       {showNewChatDialog && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center px-4"
+          className="bf-new-app-backdrop fixed inset-0 z-50 flex items-center justify-center px-4"
           style={{ background: "rgba(27, 42, 65, 0.55)" }}
           onClick={() => setShowNewChatDialog(false)}
         >
@@ -2112,7 +2400,7 @@ export default function SalariedBorrowerChatPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="bf-new-chat-title"
-            className="w-full max-w-[400px] rounded-xl p-5 md:p-6"
+            className="bf-new-app-modal w-full max-w-[400px] rounded-xl p-5 md:p-6"
             style={{
               background: "#ffffff",
               borderTop: "4px solid #a9824f",
@@ -2122,13 +2410,13 @@ export default function SalariedBorrowerChatPage() {
           >
             <div
               id="bf-new-chat-title"
-              className="bf-serif text-[18px] font-medium"
+              className="bf-new-app-title bf-serif text-[18px] font-medium"
               style={{ color: "#1b2a41" }}
             >
               {ui.newAppTitle}
             </div>
             <div
-              className="text-[13.5px] mt-2 leading-relaxed"
+              className="bf-new-app-copy text-[13.5px] mt-2 leading-relaxed"
               style={{ color: "#6b6455" }}
             >
               {ui.newAppConfirm}
@@ -2136,7 +2424,7 @@ export default function SalariedBorrowerChatPage() {
             <div className="flex justify-end gap-2.5 mt-5">
               <button
                 onClick={() => setShowNewChatDialog(false)}
-                className="px-4 py-2 rounded-lg text-[13px] font-semibold"
+                className="bf-new-app-cancel px-4 py-2 rounded-lg text-[13px] font-semibold"
                 style={{
                   border: "1px solid #ddd2b8",
                   color: "#6b6455",
@@ -2151,7 +2439,7 @@ export default function SalariedBorrowerChatPage() {
                   setShowNewChatDialog(false);
                   resetChat();
                 }}
-                className="px-4 py-2 rounded-lg text-[13px] font-semibold text-white"
+                className="bf-new-app-start px-4 py-2 rounded-lg text-[13px] font-semibold text-white"
                 style={{ background: "#1b2a41" }}
               >
                 {ui.startNew}
