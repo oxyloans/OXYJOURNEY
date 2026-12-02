@@ -1,8 +1,10 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import EcosystemModal from "./EcosystemModal";
+import { useLanguage } from "../i18n/LanguageContext";
 import "./LoanPromotionCard.css";
 
 export default function LoanPromotionCard() {
+  const { t } = useLanguage();
   const [ecosystemOpen, setEcosystemOpen] = useState(
     () => window.location.hash === "#oxy-ecosystem",
   );
@@ -53,16 +55,16 @@ export default function LoanPromotionCard() {
             <div className="oxl-promo__copy">
               <span className="oxl-promo__eyebrow">
                 <i aria-hidden="true" />
-                Our primary business
+                {t("Our primary business", "మా ప్రధాన వ్యాపారం")}
               </span>
               <h2 id="oxl-promo-title" className="oxl-promo__amount">
-                <span>Loans</span>
+                <span>{t("Loans", "లోన్స్")}</span>
               </h2>
               <p className="oxl-promo__intro">
-                <span>From</span>
+                <span>{t("From", "నుండి")}</span>
                 <strong>₹5,000</strong>
-                <small>to</small>
-                <strong>₹5,000 Crore</strong>
+                <small>{t("to", "వరకు")}</small>
+                <strong>{t("₹5,000 Crore", "₹5,000 కోట్లు")}</strong>
               </p>
             </div>
 
@@ -76,7 +78,7 @@ export default function LoanPromotionCard() {
                   }}
                   aria-label="Apply for an OXYLoans loan"
                 >
-                  Apply Now
+                  {t("Apply Now", "ఇప్పుడే దరఖాస్తు చేయండి")}
                 </button>
                 <button
                   type="button"

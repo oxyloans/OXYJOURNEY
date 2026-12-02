@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { API_BASE_URL } from "../config";
 import { LOGO as OXYJOURNEYS_LOGO } from "../data/journeyData";
 import BorrowerLoginModal from "./BorrowerLoginModal";
+import MessageMarkdown from "./MessageMarkdown";
 import { useResizableSidebar } from "../hooks/useResizableSidebar";
 
 const ASK_OXY_LOGO = new URL("../assets/askoxy-logo.png", import.meta.url).href;
@@ -39,6 +40,21 @@ interface ChatResponseDTO {
   bfSuggestions?: string[];
   bfInputPlaceholder?: string;
 }
+
+const THINKING_STEPS = [
+  {
+    title: "Reviewing your request",
+    note: "Understanding the details you shared",
+  },
+  {
+    title: "Processing your request",
+    note: "Finding the most relevant next step",
+  },
+  {
+    title: "Preparing your response",
+    note: "Getting everything ready for you",
+  },
+];
 
 function getUtmParam(): string {
   if (typeof window === "undefined") return "";
@@ -134,6 +150,19 @@ function getWelcomeMessage(lang: Language, brand: string): string {
     default:
       return `Welcome! I'm ${brand}'s AI assistant, and I'm glad you're here. We encourage every borrower to borrow only based on genuine need — please enter the loan amount you'd like to borrow, and I'll help you through the rest.`;
   }
+}
+
+function getLoanProductWelcomeMessage(lang: Language, brand: string, loan: LoanTypeItem): string {
+  if (lang === "HI" || lang === "TE") return getWelcomeMessage(lang, brand);
+  const guidance: Record<string, string> = {
+    study_abroad: "I can help you explore funding for tuition, living costs, and other study-abroad expenses.",
+    unstoppable: "I can help you explore personal funding designed for salaried borrowers.",
+    gold: "I can help you explore funding against eligible gold assets.",
+    builder: "I can help you explore funding for real-estate and construction needs.",
+    bridge_farmer: "I can help you explore short-term agriculture and working-capital support.",
+    creator: "I can help you explore equipment and business funding for content creators.",
+  };
+  return `Welcome to ${loan.name}. ${guidance[loan.id] || `I can help you explore this loan.`} Please enter the amount you would like to borrow, and I’ll guide you through the next step.`;
 }
 
 function getPlaceholderForStage(stage: string): string {
@@ -498,28 +527,18 @@ function loadSavedChat(currentUtm?: string): SavedChat | null {
   }
 }
 
-/** Turns URLs and "oxyloans.com" in assistant replies into clickable links. */
-function renderWithLinks(text: string) {
-  const parts = text.split(/(https?:\/\/[^\s]+|oxyloans\.com)/gi);
-  return parts.map((part, i) => {
-    if (/^https?:\/\//i.test(part) || /^oxyloans\.com$/i.test(part)) {
-      const href = /^https?:\/\//i.test(part) ? part : BORROWER_PORTAL_URL;
-      return (
-        <a
-          key={i}
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline font-medium"
-          style={{ color: "#a9824f" }}
-        >
-          {part}
-        </a>
-      );
-    }
-    return <React.Fragment key={i}>{part}</React.Fragment>;
-  });
-}
+const borrowerMarkdownComponents = {
+  a: ({ href, children, ...props }: any) => (
+    <a
+      {...props}
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {children}
+    </a>
+  ),
+};
 
 async function callApi<T>(
   url: string,
@@ -651,6 +670,7 @@ export default function SalariedBorrowerChatPage() {
   const [inputValue, setInputValue] = useState("");
   const [sending, setSending] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [thinkingStep, setThinkingStep] = useState(0);
   const [connectionError, setConnectionError] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   // Every stage the application has been in. The payslip step is "skipped" if the application moved past it without ever
@@ -696,6 +716,30 @@ export default function SalariedBorrowerChatPage() {
     maxWidth: 420,
   });
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    const selectedLoan = LOAN_TYPES.find((loan) => loan.id === selectedLoanId);
+    if (!selectedLoan) return;
+    setMessages((previous) =>
+      previous.length === 1 && previous[0].role === "ASSISTANT"
+        ? [{ role: "ASSISTANT", text: getLoanProductWelcomeMessage(language, brandName, selectedLoan) }]
+        : previous,
+    );
+  }, [selectedLoanId, language, brandName, sessionId]);
+
+  useEffect(() => {
+    if (!sending || uploading) {
+      setThinkingStep(0);
+      return;
+    }
+
+    setThinkingStep(0);
+    const intervalId = window.setInterval(() => {
+      setThinkingStep((current) => (current + 1) % THINKING_STEPS.length);
+    }, 1800);
+
+    return () => window.clearInterval(intervalId);
+  }, [sending, uploading]);
 
   const validHistory = userHistory.filter(
     (item: any) =>
@@ -1296,21 +1340,81 @@ export default function SalariedBorrowerChatPage() {
           line-height: 1;
           box-shadow: 0 6px 16px rgba(82,66,189,.12), inset 0 1px 0 #fff;
         }
-        .bf-borrower-app .bf-assistant-message .bf-label {
-          margin: 0 0 6px !important;
-          color: #7352dc !important;
-          font-size: 10px !important;
-          font-weight: 800 !important;
-          letter-spacing: .11em !important;
+        .bf-borrower-app .bf-assistant-tools {
+          display: flex;
+          min-height: 0;
+          justify-content: flex-end;
+          margin: 0 0 10px;
         }
-        .bf-borrower-app .bf-assistant-message > div:last-child {
+        .bf-borrower-app .bf-assistant-message.has-tools {
+          display: block;
+        }
+        .bf-borrower-app .bf-assistant-message.has-tools .bf-assistant-tools {
+          float: right;
+          margin: 0 0 8px 18px;
+        }
+        .bf-borrower-app .bf-assistant-message.has-tools .bf-assistant-content {
+          width: 100%;
+        }
+        .bf-borrower-app .bf-assistant-content {
+          width: min(100%, 720px);
           color: #33415e !important;
           font-size: 15px !important;
           line-height: 1.7 !important;
           margin: 0 !important;
           text-align: left !important;
+          overflow-wrap: anywhere;
         }
-        .bf-borrower-app .bf-assistant-message > div:first-of-type { min-height: 24px; align-items: center !important; }
+        .bf-borrower-app .bf-assistant-content > :first-child { margin-top: 0; }
+        .bf-borrower-app .bf-assistant-content > :last-child { margin-bottom: 0; }
+        .bf-borrower-app .bf-assistant-content p { margin: 0 0 12px; white-space: pre-wrap; }
+        .bf-borrower-app .bf-assistant-content ul,
+        .bf-borrower-app .bf-assistant-content ol { margin: 8px 0 14px; padding-left: 22px; }
+        .bf-borrower-app .bf-assistant-content ul { list-style: disc; }
+        .bf-borrower-app .bf-assistant-content ol { list-style: decimal; }
+        .bf-borrower-app .bf-assistant-content li { margin: 5px 0; padding-left: 2px; }
+        .bf-borrower-app .bf-assistant-content li > p { margin: 0; }
+        .bf-borrower-app .bf-assistant-content strong { color: #20243a; font-weight: 750; }
+        .bf-borrower-app .bf-assistant-content a { color: #5b45d6; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+        .bf-borrower-app .bf-assistant-content h1,
+        .bf-borrower-app .bf-assistant-content h2,
+        .bf-borrower-app .bf-assistant-content h3 { margin: 18px 0 7px; color: #20243a; font-weight: 750; line-height: 1.35; }
+        .bf-borrower-app .bf-assistant-content h1 { font-size: 18px; }
+        .bf-borrower-app .bf-assistant-content h2 { font-size: 17px; }
+        .bf-borrower-app .bf-assistant-content h3 { font-size: 16px; }
+        .bf-borrower-app .bf-welcome-kicker { display: flex; align-items: center; gap: 7px; margin: 0 0 10px; color: #6b55c8; font-size: 10px; font-weight: 800; letter-spacing: .12em; line-height: 1.2; text-transform: uppercase; }
+        .bf-borrower-app .bf-welcome-kicker::before { content: ""; width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: linear-gradient(135deg,#7454df,#45bdb2); box-shadow: 0 0 0 4px rgba(116,84,223,.10); }
+        .bf-borrower-app .bf-assistant-message.has-tools .bf-assistant-content > p:first-child { font-size: 16px; line-height: 1.72; }
+        .bf-borrower-app .bf-loan-product-list { gap: 3px !important; padding: 6px !important; border: 1px solid #edf0f6; border-radius: 16px; background: rgba(255,255,255,.72); }
+        .bf-borrower-app .bf-loan-product { min-height: 54px; padding: 9px 10px !important; border-radius: 12px !important; border: 1px solid transparent !important; }
+        .bf-borrower-app .bf-loan-product:not(.is-selected):hover { background: #f8f9fc !important; border-color: #edf0f6 !important; }
+        .bf-borrower-app .bf-loan-product.is-selected { border-color: #c8d2ff !important; background: linear-gradient(135deg,#eef1ff,#f7f8ff) !important; box-shadow: 0 5px 16px rgba(79,70,229,.11), inset 3px 0 0 #5b55e8 !important; }
+        .bf-borrower-app .bf-loan-product .text-\[13px\] { font-size: 14px !important; font-weight: 650 !important; line-height: 1.25 !important; }
+        .bf-borrower-app .bf-loan-product .text-\[11px\] { margin-top: 2px; color: #8a93a6 !important; font-size: 9px !important; line-height: 1.2 !important; }
+        .bf-borrower-app .bf-loan-product-subtitle { display: block; max-width: 150px; margin-top: 2px; overflow: hidden; color: #8a93a6 !important; font-size: 8.5px !important; font-weight: 500 !important; line-height: 1.2 !important; text-overflow: ellipsis; white-space: nowrap; }
+        .bf-borrower-app .bf-loan-product .text-\[10px\] { padding: 3px 7px !important; color: #78849b !important; background: #f3f5f8 !important; font-size: 9px !important; }
+        .bf-borrower-app .bf-loan-product-badge { display: inline-flex; align-items: center; min-height: 22px; border: 1px solid #e6eaf1; color: #64748b !important; background: #f7f8fa !important; font-size: 9px !important; white-space: nowrap; }
+        .bf-borrower-app .bf-loan-product-badge.is-selected { border-color: #bcbaff; color: #5145c5 !important; background: linear-gradient(135deg,#e7e8ff,#f1f2ff) !important; box-shadow: 0 2px 7px rgba(91,85,232,.13); }
+        .bf-borrower-app .bf-loan-product.is-selected .text-\[13px\] { color: #20244a !important; }
+        .bf-borrower-app .bf-assistant-message.is-long .bf-assistant-content {
+          box-sizing: border-box;
+          width: min(100%, 720px);
+          padding: 18px 20px;
+          border: 1px solid #e7e5f1;
+          border-radius: 16px;
+          background: linear-gradient(145deg, #ffffff 0%, #fbfbff 100%);
+          box-shadow: 0 10px 30px rgba(69, 50, 112, .07);
+        }
+        .bf-borrower-app .bf-assistant-message.is-long .bf-assistant-content p { margin-bottom: 14px; }
+        .bf-borrower-app .bf-assistant-message.is-long .bf-assistant-content ul,
+        .bf-borrower-app .bf-assistant-message.is-long .bf-assistant-content ol { margin-top: 10px; margin-bottom: 16px; }
+        @media (max-width: 640px) {
+          .bf-borrower-app .bf-assistant-message { padding-left: 40px !important; }
+          .bf-borrower-app .bf-assistant-avatar { width: 34px; height: 34px; border-radius: 12px; font-size: 20px; }
+          .bf-borrower-app .bf-assistant-content { font-size: 14.5px !important; line-height: 1.65 !important; }
+          .bf-borrower-app .bf-assistant-message.has-tools .bf-assistant-tools { float: none; margin: 0 0 10px; }
+          .bf-borrower-app .bf-assistant-message.is-long .bf-assistant-content { padding: 15px 16px; border-radius: 14px; }
+        }
         .bf-borrower-app .bf-user-message {
           border: 1px solid #cfc4ff !important;
           border-radius: 20px 20px 6px 20px !important;
@@ -1412,26 +1516,52 @@ export default function SalariedBorrowerChatPage() {
         @keyframes bfJourneyGlow { 50% { opacity: .6; transform: scale(.93); } }
         @keyframes bfJourneyShimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
         @media (prefers-reduced-motion: reduce) { .bf-borrower-app .bf-journey-loader__emblem::before, .bf-borrower-app .bf-journey-loader__emblem svg, .bf-borrower-app .bf-journey-loader__shimmer i { animation: none; } }
-        .bf-borrower-app .bf-journeys-response-loader { display: flex; min-width: min(310px, 100%); flex-direction: column; align-items: flex-start; gap: 10px; padding: 5px 0 3px; color: #6650cc; }
-        .bf-borrower-app .bf-journeys-generation-copy { display: flex; width: min(290px, 72vw); min-width: 210px; flex-direction: column; gap: 10px; }
-        .bf-borrower-app .bf-journeys-thinking-text { display: block; min-height: 24px; background: linear-gradient(100deg,#8b80a7 0%,#674ad8 38%,#3176e8 66%,#8b80a7 100%); background-size: 240% 100%; background-clip: text; color: transparent; font-size: 15.5px; font-weight: 650; letter-spacing: -.012em; line-height: 1.45; animation: bfJourneysPhrase .42s cubic-bezier(.22,.8,.3,1) both, bfJourneysInk 2.6s linear infinite; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        .bf-borrower-app .bf-journeys-progress { position: relative; display: block; width: 100%; height: 16px; }
-        .bf-borrower-app .bf-journeys-progress::before { content: ""; position: absolute; top: 7px; right: 5px; left: 5px; height: 2px; border-radius: 999px; background: linear-gradient(90deg,rgba(109,76,224,.15),rgba(75,117,233,.38),rgba(45,204,159,.2)); box-shadow: 0 1px 0 rgba(255,255,255,.9); }
-        .bf-borrower-app .bf-journeys-progress::after { content: ""; position: absolute; top: 5px; left: 5px; width: 35%; height: 6px; border-radius: 999px; background: linear-gradient(90deg,transparent,rgba(104,77,220,.26),rgba(55,120,237,.14),transparent); filter: blur(3px); animation: bfJourneysGlow 2.7s ease-in-out infinite; }
-        .bf-borrower-app .bf-journeys-node { position: absolute; top: 4px; z-index: 1; width: 8px; height: 8px; border: 2px solid #f9faff; border-radius: 50%; background: #c4baf2; box-shadow: 0 0 0 1px rgba(112,85,215,.2); }
-        .bf-borrower-app .bf-journeys-node-one { left: 4px; } .bf-borrower-app .bf-journeys-node-two { left: 50%; transform: translateX(-50%); background: #9eb9ef; } .bf-borrower-app .bf-journeys-node-three { right: 4px; background: #8ddbc8; }
-        .bf-borrower-app .bf-journeys-runner { position: absolute; z-index: 2; top: -1px; left: 0; display: grid; width: 18px; height: 18px; place-items: center; border: 1px solid rgba(179,166,242,.9); border-radius: 7px; color: #fff; background: linear-gradient(135deg,#7652e4,#3c7aee 68%,#3cc6c1); box-shadow: 0 5px 14px rgba(78,65,190,.28),0 0 0 4px rgba(111,82,221,.07); animation: bfJourneysTravel 2.7s cubic-bezier(.55,0,.35,1) infinite; }
-        .bf-borrower-app .bf-journeys-runner svg { width: 11px; height: 11px; animation: bfJourneysSpark 1.35s ease-in-out infinite; }
-        .bf-borrower-app .bf-journeys-thinking-note { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 5px 10px; border: 1px solid #e3def8; border-radius: 999px; color: #75699a; background: rgba(247,245,255,.9); font-size: 10.5px; font-weight: 650; line-height: 1.2; animation: bfJourneysPhrase .35s ease both; }
-        .bf-borrower-app .bf-journeys-thinking-note::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #7352dc; box-shadow: 0 0 0 3px rgba(115,82,220,.11); animation: bfJourneysNotePulse 1.6s ease-in-out infinite; }
-        @keyframes bfJourneysPhrase { from { opacity: 0; transform: translateY(5px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
-        @keyframes bfJourneysInk { from { background-position: 120% 0; } to { background-position: -120% 0; } }
-        @keyframes bfJourneysTravel { 0% { left: 0; transform: scale(.88); } 15% { transform: scale(1); } 85% { transform: scale(1); } 100% { left: calc(100% - 18px); transform: scale(.88); } }
-        @keyframes bfJourneysGlow { 0% { left: 2%; opacity: .25; } 50% { opacity: 1; } 100% { left: 63%; opacity: .25; } }
-        @keyframes bfJourneysSpark { 0%,100% { transform: rotate(0) scale(.88); opacity: .8; } 50% { transform: rotate(90deg) scale(1.08); opacity: 1; } }
-        @keyframes bfJourneysNotePulse { 50% { opacity: .42; transform: scale(.72); } }
-        @media (max-width: 640px) { .bf-borrower-app .bf-journeys-response-loader { min-width: 0; gap: 8px; } .bf-borrower-app .bf-journeys-generation-copy { width: min(250px,68vw); min-width: 175px; gap: 8px; } .bf-borrower-app .bf-journeys-thinking-text { min-height: 21px; font-size: 14px; } .bf-borrower-app .bf-journeys-progress { height: 14px; } .bf-borrower-app .bf-journeys-node { top: 3px; } .bf-borrower-app .bf-journeys-runner { top: -2px; } }
-        @media (prefers-reduced-motion: reduce) { .bf-borrower-app .bf-journeys-thinking-text, .bf-borrower-app .bf-journeys-runner, .bf-borrower-app .bf-journeys-runner svg, .bf-borrower-app .bf-journeys-progress::after, .bf-borrower-app .bf-journeys-thinking-note, .bf-borrower-app .bf-journeys-thinking-note::before { animation: none; } }
+        .bf-borrower-app .bf-journeys-response-loader { display: flex; width: min(520px,100%); flex-direction: column; align-items: stretch; box-sizing: border-box; padding: 16px 18px 14px; border: 1px solid #e5e1f4; border-radius: 18px; color: #40385f; background: linear-gradient(145deg,rgba(255,255,255,.99),rgba(248,247,255,.98)); box-shadow: 0 12px 32px rgba(75,59,130,.09); }
+        .bf-borrower-app .bf-journeys-thinking-head { display: flex; align-items: center; gap: 12px; }
+        .bf-borrower-app .bf-journeys-thinking-emblem { position: relative; display: grid; flex: 0 0 38px; width: 38px; height: 38px; place-items: center; border-radius: 12px; color: #fff; background: linear-gradient(135deg,#7454df,#4f7eea 68%,#45bdb2); box-shadow: 0 7px 18px rgba(84,69,192,.22); }
+        .bf-borrower-app .bf-journeys-thinking-emblem::before { content: ""; position: absolute; inset: -4px; border: 1px solid rgba(113,86,217,.24); border-radius: 15px; animation: bfThinkingHalo 1.8s ease-out infinite; }
+        .bf-borrower-app .bf-journeys-thinking-emblem svg { width: 18px; height: 18px; animation: bfThinkingSpark 1.8s ease-in-out infinite; }
+        .bf-borrower-app .bf-journeys-thinking-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
+        .bf-borrower-app .bf-journeys-thinking-text { color: #40385f; font-size: 15px; font-weight: 750; letter-spacing: -.01em; line-height: 1.35; animation: bfThinkingPhrase .32s ease both; }
+        .bf-borrower-app .bf-journeys-thinking-note { overflow: hidden; color: #817997; font-size: 11.5px; font-weight: 520; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; animation: bfThinkingPhrase .38s ease both; }
+        .bf-borrower-app .bf-journeys-thinking-dots { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 4px; padding: 0 2px; }
+        .bf-borrower-app .bf-journeys-thinking-dots i { width: 5px; height: 5px; border-radius: 50%; background: #7659d8; animation: bfThinkingDot 1.2s ease-in-out infinite; }
+        .bf-borrower-app .bf-journeys-thinking-dots i:nth-child(2) { animation-delay: .16s; }
+        .bf-borrower-app .bf-journeys-thinking-dots i:nth-child(3) { animation-delay: .32s; }
+        .bf-borrower-app .bf-journeys-thinking-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+        .bf-borrower-app .bf-journeys-thinking-step { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; color: #a6a1b5; font-size: 10px; font-weight: 650; line-height: 1.2; }
+        .bf-borrower-app .bf-journeys-thinking-step::after { content: ""; position: absolute; top: 5px; right: 8px; left: 18px; height: 2px; border-radius: 99px; background: #eceaf3; }
+        .bf-borrower-app .bf-journeys-thinking-step:last-child::after { display: none; }
+        .bf-borrower-app .bf-journeys-thinking-step span { position: relative; z-index: 1; display: grid; width: 12px; height: 12px; flex: 0 0 12px; place-items: center; border: 2px solid #ddd9ed; border-radius: 50%; background: #fff; }
+        .bf-borrower-app .bf-journeys-thinking-step.is-active { color: #6750c9; }
+        .bf-borrower-app .bf-journeys-thinking-step.is-active span { border-color: #7352dc; background: #7352dc; box-shadow: 0 0 0 4px rgba(115,82,220,.11); }
+        .bf-borrower-app .bf-journeys-thinking-step.is-active span::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: #fff; }
+        .bf-borrower-app .bf-journeys-thinking-step.is-done { color: #4b9c86; }
+        .bf-borrower-app .bf-journeys-thinking-step.is-done span { border-color: #60b89f; background: #60b89f; }
+        .bf-borrower-app .bf-journeys-thinking-step.is-done span::after { content: "✓"; color: #fff; font-size: 8px; font-weight: 800; }
+        @keyframes bfThinkingPhrase { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+        @keyframes bfThinkingHalo { 0% { opacity: .75; transform: scale(.88); } 75%,100% { opacity: 0; transform: scale(1.18); } }
+        @keyframes bfThinkingSpark { 50% { opacity: .72; transform: rotate(90deg) scale(.9); } }
+        @keyframes bfThinkingDot { 0%,60%,100% { opacity: .3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+        @media (max-width: 640px) { .bf-borrower-app .bf-journeys-response-loader { width: 100%; padding: 13px 14px 12px; border-radius: 16px; } .bf-borrower-app .bf-journeys-thinking-emblem { flex-basis: 36px; width: 36px; height: 36px; } .bf-borrower-app .bf-journeys-thinking-text { font-size: 14px; } .bf-borrower-app .bf-journeys-thinking-note { font-size: 11px; } .bf-borrower-app .bf-journeys-thinking-step { font-size: 9px; } .bf-borrower-app .bf-journeys-thinking-steps { gap: 4px; margin-top: 14px; } }
+        @media (prefers-reduced-motion: reduce) { .bf-borrower-app .bf-journeys-thinking-emblem::before, .bf-borrower-app .bf-journeys-thinking-emblem svg, .bf-borrower-app .bf-journeys-thinking-text, .bf-borrower-app .bf-journeys-thinking-note, .bf-borrower-app .bf-journeys-thinking-dots i { animation: none; } }
+        /* Keep the loan journey status calm and consistent with Life and Professions. */
+        .bf-borrower-app .bf-journeys-response-loader { display: inline-flex; width: auto; max-width: min(100%, 430px); flex-direction: row; align-items: center; gap: 9px; padding: 8px 12px; border: 1px solid #ebe8f5; border-radius: 12px; background: #fbfaff; box-shadow: 0 4px 14px rgba(86,62,150,.05); }
+        .bf-borrower-app .bf-journeys-response-loader { padding: 5px 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+        .bf-borrower-app .bf-journeys-thinking-head { display: contents; }
+        .bf-borrower-app .bf-journeys-thinking-emblem { display: grid; width: 9px; height: 9px; flex: 0 0 9px; border: 0; border-radius: 50%; background: #7459d2; box-shadow: 0 0 0 4px rgba(116,89,210,.11); }
+        .bf-borrower-app .bf-journeys-thinking-emblem::before { display: none; }
+        .bf-borrower-app .bf-journeys-thinking-emblem svg { display: none; }
+        .bf-borrower-app .bf-journeys-thinking-copy { display: contents; }
+        .bf-borrower-app .bf-journeys-thinking-text { color: #5e5380; font-size: 14px; font-weight: 650; line-height: 1.35; background: none; -webkit-text-fill-color: initial; animation: bfSimplePhrase .3s ease both; }
+        .bf-borrower-app .bf-journeys-thinking-note { margin-left: 3px; padding: 0; border: 0; color: #9a93ab; background: transparent; font-size: 11px; font-weight: 500; line-height: 1.35; animation: bfSimplePhrase .35s ease both; }
+        .bf-borrower-app .bf-journeys-thinking-note { display: none; }
+        .bf-borrower-app .bf-journeys-thinking-dots { gap: 3px; }
+        .bf-borrower-app .bf-journeys-thinking-dots i { width: 4px; height: 4px; background: #9b8bda; }
+        .bf-borrower-app .bf-journeys-thinking-steps { display: none; }
+        @keyframes bfSimplePhrase { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+        @media (max-width: 640px) { .bf-borrower-app .bf-journeys-response-loader { width: auto; max-width: 100%; padding: 7px 10px; } .bf-borrower-app .bf-journeys-thinking-text { font-size: 13.5px; } .bf-borrower-app .bf-journeys-thinking-note { font-size: 10.5px; } }
+        @media (prefers-reduced-motion: reduce) { .bf-borrower-app .bf-journeys-thinking-text, .bf-borrower-app .bf-journeys-thinking-note, .bf-borrower-app .bf-journeys-thinking-dots i { animation: none; } }
       `}</style>
 
       {mobileSidebarOpen && (
@@ -1774,7 +1904,7 @@ export default function SalariedBorrowerChatPage() {
                 </div>
 
                 {/* Clean, Unified Loan Types List (No Rainbow Clutter) */}
-                <div className="flex flex-col gap-1.5 overflow-y-auto pr-1 flex-1 min-h-0">
+                <div className="bf-loan-product-list flex flex-col gap-1.5 overflow-y-auto pr-1 flex-1 min-h-0">
                   {(() => {
                     const filteredLoans = LOAN_TYPES.filter((loan) => {
                       if (!sidebarSearch.trim()) return true;
@@ -1802,23 +1932,14 @@ export default function SalariedBorrowerChatPage() {
                           type="button"
                           onClick={() => {
                             setSelectedLoanId(loan.id);
-                            setInputValue(loan.prompt);
+                            setMessages((previous) =>
+                              previous.length === 1 && previous[0].role === "ASSISTANT"
+                                ? [{ role: "ASSISTANT", text: getLoanProductWelcomeMessage(languageRef.current, brandName, loan) }]
+                                : previous,
+                            );
                             setMobileSidebarOpen(false);
-                            if (textareaRef.current) {
-                              textareaRef.current.focus();
-                              setTimeout(() => {
-                                if (textareaRef.current) {
-                                  textareaRef.current.style.height = "auto";
-                                  textareaRef.current.style.height =
-                                    Math.min(
-                                      textareaRef.current.scrollHeight,
-                                      160
-                                    ) + "px";
-                                }
-                              }, 0);
-                            }
                           }}
-                          className={`group text-left px-3.5 py-2.5 rounded-2xl transition-all cursor-pointer shrink-0 flex items-center justify-between ${
+                          className={`bf-loan-product${isSelected ? " is-selected" : ""} group text-left px-3.5 py-2.5 rounded-2xl transition-all cursor-pointer shrink-0 flex items-center justify-between ${
                             isSelected
                               ? "bg-[#eef2ff] border border-indigo-100/90 shadow-2xs"
                               : "hover:bg-slate-50 border border-transparent"
@@ -1840,22 +1961,16 @@ export default function SalariedBorrowerChatPage() {
                               >
                                 {loan.name}
                               </span>
-                              <span className="text-[11px] text-slate-400 truncate leading-tight">
+                              <span className="bf-loan-product-subtitle text-[11px] text-slate-400 truncate leading-tight">
                                 {loan.subtitle}
                               </span>
                             </div>
                           </div>
 
                           <div className="shrink-0 flex items-center gap-1.5">
-                            {isSelected ? (
-                              <span className="text-indigo-600 font-bold text-sm">
-                                ✓
-                              </span>
-                            ) : (
-                              <span className="text-[10px] font-medium text-slate-400 group-hover:text-slate-600 bg-slate-100/80 px-2 py-0.5 rounded-full">
-                                {loan.badge}
-                              </span>
-                            )}
+                            <span className={`bf-loan-product-badge text-[10px] font-medium px-2 py-0.5 rounded-full ${isSelected ? "is-selected" : ""}`}>
+                              {loan.badge}
+                            </span>
                           </div>
                         </button>
                       );
@@ -2022,21 +2137,15 @@ export default function SalariedBorrowerChatPage() {
             >
               {m.role === "ASSISTANT" ? (
                 <div
-                  className="bf-assistant-message pl-3 md:pl-4 pr-3 md:pr-4 py-3 rounded-r-lg"
+                  className={`bf-assistant-message${i === 0 ? " has-tools" : ""}${i > 0 && (m.text.length > 180 || m.text.includes("\n")) ? " is-long" : ""} pl-3 md:pl-4 pr-3 md:pr-4 py-3 rounded-r-lg`}
                   style={{
                     borderLeft: "3px solid #a9824f",
                     background: "#fafafa",
                   }}
                 >
                   <span className="bf-assistant-avatar" aria-hidden="true">✧</span>
-                  <div className="flex items-center justify-between mb-1.5 gap-2">
-                    <div
-                      className="bf-label text-[10px] font-semibold"
-                      style={{ color: "#a9824f" }}
-                    >
-                      OXY AI
-                    </div>
-                    {i === 0 && (
+                  {i === 0 && (
+                    <div className="bf-assistant-tools">
                       <div className="bf-language-switcher flex items-center gap-1 bg-white px-2 py-0.5 rounded-md border border-[#ddd2b8] shadow-xs">
                         <span className="text-[11px] text-[#6b6455] font-medium mr-0.5">
                           🌐
@@ -2060,13 +2169,17 @@ export default function SalariedBorrowerChatPage() {
                           </button>
                         ))}
                       </div>
+                    </div>
+                  )}
+                  <div className="bf-assistant-content">
+                    {i === 0 && (
+                      <div className="bf-welcome-kicker">
+                        {LOAN_TYPES.find((loan) => loan.id === selectedLoanId)?.name || "Loan assistance"}
+                      </div>
                     )}
-                  </div>
-                  <div
-                    className="text-[14px] md:text-[14.5px] leading-relaxed whitespace-pre-wrap"
-                    style={{ color: "#1f2430" }}
-                  >
-                    {renderWithLinks(m.text)}
+                    <MessageMarkdown components={borrowerMarkdownComponents}>
+                      {m.text}
+                    </MessageMarkdown>
                   </div>
                 </div>
               ) : (
@@ -2087,19 +2200,27 @@ export default function SalariedBorrowerChatPage() {
 
           {(sending || uploading) && (
             <div className="w-full max-w-[700px] mx-auto mb-5 px-4 md:px-7">
-              <div className="bf-journeys-response-loader" role="status" aria-label="OXY AI is preparing a response">
-                <div className="bf-journeys-generation-copy">
-                  <span className="bf-journeys-thinking-text">{uploading ? ui.verifying : "Listening to what matters"}</span>
-                  <span className="bf-journeys-progress" aria-hidden="true">
-                    <i className="bf-journeys-node bf-journeys-node-one" />
-                    <i className="bf-journeys-node bf-journeys-node-two" />
-                    <i className="bf-journeys-node bf-journeys-node-three" />
-                    <span className="bf-journeys-runner">
-                      <svg viewBox="0 0 24 24" fill="none"><path d="m12 4 2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2L12 4Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
-                    </span>
-                  </span>
+              <div className="bf-journeys-response-loader" role="status" aria-live="polite" aria-label="Preparing a response">
+                <div className="bf-journeys-thinking-head">
+                <span className="bf-journeys-thinking-emblem" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="m12 4 2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2L12 4Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
+                </span>
+                <div className="bf-journeys-thinking-copy" key={uploading ? "uploading" : thinkingStep}>
+                  <span className="bf-journeys-thinking-text">{uploading ? ui.verifying : THINKING_STEPS[thinkingStep].title}</span>
+                  <span className="bf-journeys-thinking-note">{uploading ? "Checking your documents and continuing the journey" : THINKING_STEPS[thinkingStep].note}</span>
                 </div>
-                <span className="bf-journeys-thinking-note">{uploading ? "Checking your documents and continuing the journey" : "Processing your input"}</span>
+                <span className="bf-journeys-thinking-dots" aria-hidden="true"><i /><i /><i /></span>
+                </div>
+                {!uploading && (
+                  <div className="bf-journeys-thinking-steps" aria-hidden="true">
+                    {THINKING_STEPS.map((step, index) => (
+                      <div key={step.title} className={`bf-journeys-thinking-step ${index < thinkingStep ? "is-done" : index === thinkingStep ? "is-active" : ""}`}>
+                        <span />
+                        <label>{step.title.replace(" your request", "")}</label>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           )}

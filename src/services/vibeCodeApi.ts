@@ -159,6 +159,7 @@ export async function sendVibeCodeMessage(
       ...contextToCategory(context),
       message: message.trim(),
       sessionId: sessionId || "",
+      preferredLanguage: localStorage.getItem("oxyjourneys_language") === "te" ? "te" : "en",
       // Guest prompts omit both fields. Authenticated prompts include both.
       ...(identity ? { userId: identity.userId, userMobile: identity.userMobile } : {}),
     }),

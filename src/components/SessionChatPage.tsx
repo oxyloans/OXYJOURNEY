@@ -7,8 +7,8 @@ import { LOGO } from "../data/journeyData";
 import "./SessionChatPage.css";
 
 type LocalMessage = SharedMessage & { state?: "sending" | "failed"; error?: string };
-function Icon({ name, ...props }: { name: "chat" | "send" | "link" | "arrow" | "refresh"; [key: string]: unknown }) {
-  const paths = { chat: "M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9H13a8.5 8.5 0 0 1 8 8v.5Z", send: "m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13", link: "M10 13a5 5 0 0 0 7 .5l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.5l-3 3a5 5 0 0 0 7 7l2-2", arrow: "m12 19-7-7 7-7M5 12h14", refresh: "M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-2l2 3M4 16l2 3a7 7 0 0 0 12-2" };
+function Icon({ name, ...props }: { name: "chat" | "send" | "link" | "arrow" | "refresh" | "mic"; [key: string]: unknown }) {
+  const paths = { chat: "M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9H13a8.5 8.5 0 0 1 8 8v.5Z", send: "m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13", link: "M10 13a5 5 0 0 0 7 .5l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.5l-3 3a5 5 0 0 0 7 7l2-2", arrow: "m12 19-7-7 7-7M5 12h14", refresh: "M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-2l2 3M4 16l2 3a7 7 0 0 0 12-2", mic: "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Zm-7 9v1a7 7 0 0 0 14 0v-1M12 19v3M8 22h8" };
   return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}><path d={paths[name]} /></svg>;
 }
 function combine(previous: LocalMessage[], incoming: SharedMessage[]) {
@@ -20,6 +20,7 @@ const initialOf = (name?: string) => (name || "").trim().charAt(0).toUpperCase()
 const STARTERS = ["Hello 👋 Thanks for connecting", "When is a good time to talk?", "Could you share a few more details?"];
 const dateLabel = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 const timeLabel = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+const SpeechRecognitionCtor = typeof window === "undefined" ? null : (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition || null;
 
 export default function SessionChatPage({ sessionId, embedded = false, roleOverride }: { sessionId: string; embedded?: boolean; roleOverride?: "USER" | "PARTNER" }) {
   const valid = /^[A-Za-z0-9_-]{1,128}$/.test(sessionId);
@@ -35,14 +36,24 @@ export default function SessionChatPage({ sessionId, embedded = false, roleOverr
   const [online, setOnline] = useState(navigator.onLine);
   const [lastSync, setLastSync] = useState("");
   const [notice, setNotice] = useState("");
+  const [listening, setListening] = useState(false);
   const [presence, setPresence] = useState<ChatPresence | null>(null);
   const list = useRef<HTMLDivElement>(null);
   const textarea = useRef<HTMLTextAreaElement>(null);
+  const draftRef = useRef("");
   const followBottom = useRef(true);
   const refresh = useRef<() => void>(() => {});
   const mounted = useRef(true);
   const sendLock = useRef(false);
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  const recognition = useRef<any>(null);
+  const voiceStopRequested = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      try { recognition.current?.abort(); } catch { /* recognition already stopped */ }
+    };
+  }, []);
   useEffect(() => { if (roleOverride) setSessionRoleOverride(sessionId, roleOverride); }, [sessionId, roleOverride]);
 
   useEffect(() => {
@@ -121,6 +132,7 @@ export default function SessionChatPage({ sessionId, embedded = false, roleOverr
   }, [messages]);
   useEffect(() => {
     if (textarea.current) { textarea.current.style.height = "auto"; textarea.current.style.height = `${Math.min(textarea.current.scrollHeight, 140)}px`; }
+    draftRef.current = draft;
   }, [draft]);
   useEffect(() => { if (!notice) return; const timer = setTimeout(() => setNotice(""), 3000); return () => clearTimeout(timer); }, [notice]);
 
@@ -141,6 +153,64 @@ export default function SessionChatPage({ sessionId, embedded = false, roleOverr
       if (err instanceof SessionChatError && err.status === 401) { setDraft(current => current || content); setAuthenticated(false); setLoginOpen(true); }
       if (err instanceof SessionChatError && err.status === 403) { setBlocked(true); setError(err.message); }
     } finally { sendLock.current = false; if (mounted.current) setSending(false); }
+  }
+  function toggleVoiceInput() {
+    if (!SpeechRecognitionCtor || !canSend) return;
+    if (recognition.current) {
+      voiceStopRequested.current = true;
+      try { recognition.current.stop(); } catch { /* recognition already stopped */ }
+      return;
+    }
+
+    const engine = new SpeechRecognitionCtor();
+    let base = draftRef.current.trim();
+    voiceStopRequested.current = false;
+    engine.lang = "te-IN";
+    engine.continuous = true;
+    engine.interimResults = true;
+    engine.maxAlternatives = 1;
+    engine.onstart = () => {
+      recognition.current = engine;
+      setListening(true);
+    };
+    engine.onresult = (event: any) => {
+      let transcript = "";
+      for (let i = 0; i < event.results.length; i += 1) {
+        transcript += event.results[i][0]?.transcript || "";
+      }
+      const nextDraft = `${base}${base && transcript ? " " : ""}${transcript}`.slice(0, 4000);
+      draftRef.current = nextDraft;
+      setDraft(nextDraft);
+    };
+    engine.onerror = (event: any) => {
+      const permissionBlocked = event?.error === "not-allowed" || event?.error === "service-not-allowed";
+      if (permissionBlocked) {
+        voiceStopRequested.current = true;
+        setNotice("మైక్రోఫోన్ అనుమతిని ప్రారంభించి మళ్లీ ప్రయత్నించండి.");
+      } else if (event?.error !== "no-speech" && event?.error !== "aborted") {
+        voiceStopRequested.current = true;
+        setNotice("వాయిస్ ఇన్‌పుట్ పనిచేయలేదు. మళ్లీ ప్రయత్నించండి.");
+      }
+    };
+    engine.onend = () => {
+      if (!voiceStopRequested.current && mounted.current) {
+        // Some browsers end a continuous recognition session after a silence.
+        // Resume automatically; only a second microphone click should stop it.
+        base = draftRef.current.trim();
+        window.setTimeout(() => {
+          if (!voiceStopRequested.current && mounted.current) {
+            try { engine.start(); }
+            catch { voiceStopRequested.current = true; recognition.current = null; setListening(false); }
+          }
+        }, 150);
+        return;
+      }
+      recognition.current = null;
+      setListening(false);
+      textarea.current?.focus();
+    };
+    try { engine.start(); }
+    catch { setNotice("వాయిస్ ఇన్‌పుట్‌ను ప్రారంభించలేకపోయాం."); }
   }
   async function copyLink() {
     // Share the other side's link: the partner copies the user's link and the user copies the partner's.
@@ -163,7 +233,6 @@ export default function SessionChatPage({ sessionId, embedded = false, roleOverr
   return <div className={`oj-chat-page sc-page ${embedded ? "oj-chat-embedded" : ""}`}>
     <header className="oj-chat-brand sc-top">
       <a href="/" className="oj-chat-logo"><img src={LOGO} width={340} height={63} decoding="async" alt="OXY Journeys" /></a>
-      <span className="oj-chat-tagline">Every journey, one partner</span>
       {!embedded && <PageNavigation page="chat" />}
     </header>
 
@@ -239,6 +308,7 @@ export default function SessionChatPage({ sessionId, embedded = false, roleOverr
           <form onSubmit={e => { e.preventDefault(); void send(); }}>
             <label className="oj-chat-sr-only" htmlFor="journey-message">Message your journey partner</label>
             <textarea ref={textarea} id="journey-message" placeholder={adminView ? "Admin view is read-only" : canSend ? "Write a message…" : "Sign in and connect to start chatting"} value={draft} onChange={e => setDraft(e.target.value)} maxLength={4000} rows={1} disabled={!canSend} onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && !window.matchMedia("(max-width: 640px)").matches) { e.preventDefault(); void send(); } }} />
+            {SpeechRecognitionCtor && <button type="button" className={`oj-chat-voice${listening ? " is-listening" : ""}`} onClick={toggleVoiceInput} disabled={!canSend || sending} aria-label={listening ? "తెలుగు వాయిస్ ఇన్‌పుట్ ఆపండి" : "తెలుగులో మాట్లాడండి"} title={listening ? "వినడం ఆపండి" : "తెలుగులో మాట్లాడండి"}><Icon name="mic" /></button>}
             <button type="submit" className="oj-chat-send sc-send" disabled={!canSend || sending || !draft.trim()} aria-label="Send message"><Icon name="send" /></button>
           </form>
           <div className="oj-chat-composer-caption"><span>{adminView ? "Viewing as Admin (read-only)" : me ? `Chatting as ${youName}` : "Sign in to start your conversation"}</span>{draft.length > 3500 ? <span>{4000 - draft.length} characters left</span> : <span>Enter to send · Shift+Enter for a new line</span>}</div>

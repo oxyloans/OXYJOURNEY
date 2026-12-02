@@ -47,7 +47,7 @@ html:has(.hl-page){scroll-behavior:smooth}
 .hl-account{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 11px;border:1px solid #e3e8f2;border-radius:999px;background:#fff;color:#4b5468;font:inherit;font-size:13px;font-weight:650;cursor:pointer;transition:border-color .18s,background .18s}
 .hl-account:hover{border-color:#c8d3ea;background:#f8faff}
 .hl-account.is-signed-in{cursor:default;color:#1b2233}
-.hl-assistant:focus-visible,.hl-account:focus-visible,.hl-send:focus-visible{outline:2px solid #9db7f7;outline-offset:2px}
+.hl-assistant:focus-visible,.hl-account:focus-visible,.hl-send:focus-visible,.hl-voice:focus-visible{outline:2px solid #9db7f7;outline-offset:2px}
 
 /* Hero */
 .hl-main{flex:1;padding-bottom:40px}
@@ -61,6 +61,14 @@ html:has(.hl-page){scroll-behavior:smooth}
 .hl-prompt-icon{flex:0 0 auto;align-self:flex-start;padding-top:8px;color:#7c3aed}
 .hl-prompt textarea{flex:1;min-height:52px;max-height:180px;resize:none;border:0;outline:0;background:transparent;color:#1b2233;font:inherit;font-size:16px;line-height:1.55;padding:6px 0}
 .hl-prompt textarea::placeholder{color:#8a93a6}
+
+/* Telugu needs more ascent/descent space than the Latin display face. */
+body[data-language="te"] .hl-hero h1{padding:.06em .08em .18em;line-height:1.4;letter-spacing:0}
+body[data-language="te"] .hl-sub{line-height:1.8;letter-spacing:0}
+body[data-language="te"] :is(.hl-card strong,.hl-card>span,.hl-quick button,.hl-prompt textarea,.hl-assistant-label){line-height:1.6;letter-spacing:0}
+.hl-voice{flex:0 0 auto;display:grid;place-items:center;width:42px;height:42px;border:1px solid #d8dff0;border-radius:14px;background:#f7f5ff;color:#6548d8;cursor:pointer;transition:transform .18s,background .18s,border-color .18s,color .18s,box-shadow .18s}
+.hl-voice:hover{transform:translateY(-1px);background:#eee9ff;border-color:#c7baf4;color:#5134c5}
+.hl-voice.is-listening{background:#fff0f5;border-color:#f0a8bf;color:#d42c62;box-shadow:0 0 0 5px rgba(212,44,98,.1);animation:hlVoicePulse 1.2s ease-in-out infinite}
 .hl-send{flex:0 0 auto;display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:14px;background:#155eef;color:#fff;cursor:pointer;box-shadow:0 8px 20px rgba(21,94,239,.24);transition:transform .18s,background .18s,opacity .18s}
 .hl-send:hover:not(:disabled){background:#0f51d8;transform:translateY(-1px)}
 .hl-send:disabled{background:#c7d3ea;box-shadow:none;cursor:not-allowed}
@@ -129,7 +137,9 @@ html:has(.hl-page){scroll-behavior:smooth}
   0%,100%{background-position:0 0,0% 50%}
   50%{background-position:0 0,100% 50%}
 }
+@keyframes hlVoicePulse{50%{transform:scale(1.06);box-shadow:0 0 0 8px rgba(212,44,98,.06)}}
 
 @media(prefers-reduced-motion:reduce){
   .hl-prompt{animation:none;background-position:0 0,50% 50%}
+  .hl-voice{animation:none;transition:none}
 }

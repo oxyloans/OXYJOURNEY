@@ -5,8 +5,6 @@ const JourneyLoginModal = lazy(() => import("./JourneyLoginModal"));
 // @ts-ignore CSS is loaded by the bundler and does not have TypeScript declarations.
 import "./HomeLanding.css";
 
-export const TAGLINE = "Every journey, one partner";
-
 type HomeHeaderProps = {
   /** Opens the AI dashboard / chat. */
   onAssistant: () => void;
@@ -35,7 +33,6 @@ export default function HomeHeader({ onAssistant, onHome, onLoginSuccess, rightS
             onClick={onHome ? event => { event.preventDefault(); onHome(); } : undefined}
           >
             <img src={LOGO} width={340} height={63} decoding="async" alt="OXYJOURNEYS" />
-            <span className="hl-brand-tagline">{TAGLINE}</span>
           </a>
 
           <nav className="hl-nav" aria-label="Primary">
@@ -52,6 +49,7 @@ export default function HomeHeader({ onAssistant, onHome, onLoginSuccess, rightS
               </span>
             </button>
             }
+            {rightSlot}
             <button
               type="button"
               className={`hl-account ${identity ? "is-signed-in" : ""}`}
@@ -62,7 +60,6 @@ export default function HomeHeader({ onAssistant, onHome, onLoginSuccess, rightS
               <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6" /><path d="M5 20c.8-3.6 3.7-5.4 7-5.4s6.2 1.8 7 5.4" /></svg>
               {identity && <span>{accountName}</span>}
             </button>
-            {rightSlot}
           </nav>
         </div>
       </header>

@@ -170,6 +170,40 @@
   -webkit-text-fill-color: transparent;
 }
 
+/* Telugu combining glyphs need natural spacing and a solid fill; the Latin
+   gradient clipping otherwise separates vowel signs from the base letters. */
+body[data-language="te"] .oxl-promo__amount {
+  align-items: center;
+  letter-spacing: 0;
+  line-height: 1.32;
+}
+
+body[data-language="te"] .oxl-promo__amount span {
+  margin: 0;
+  padding: 0 2px 3px;
+  background: none;
+  color: #08786f;
+  font-family: "Noto Sans Telugu", "Nirmala UI", "Gautami", sans-serif;
+  font-size: .92em;
+  font-weight: 800;
+  line-height: 1.32;
+  animation: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+body[data-language="te"] .oxl-promo__eyebrow {
+  letter-spacing: .04em;
+  text-transform: none;
+}
+
+body[data-language="te"] .oxl-promo__intro {
+  line-height: 1.5;
+}
+
+body[data-language="te"] .oxl-promo__intro small {
+  text-transform: none;
+}
+
 .oxl-promo__amount small {
   font-size: 0.45em;
   font-weight: 800;

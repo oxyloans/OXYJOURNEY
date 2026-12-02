@@ -1714,6 +1714,42 @@ button.cb-person:hover .cb-person-cta,button.cb-person:focus-visible .cb-person-
 
 @media(prefers-reduced-motion:reduce){.cb-orbit-dot,.cb-root .cb-hero-highlight{animation:none}.cb-root .cb-composer,.cb-root .cb-send,.cb-root .cb-hero-card,.cb-root .cb-hero-card-icon{transition:none}.cb-root .cb-composer:focus-within,.cb-root .cb-send:hover:not(:disabled),.cb-root .cb-hero-card:hover:not(:disabled){transform:none}}
 
+/* Telugu glyphs use combining marks above and below the baseline. Give every
+   chat text surface enough vertical room and avoid clipping them through the
+   animated gradient used by the English welcome title. */
+body[data-language="te"] .cb-root .cb-hero-title {
+  padding: .08em .12em .2em;
+  letter-spacing: 0;
+  line-height: 1.42;
+  overflow: visible;
+}
+body[data-language="te"] .cb-root .cb-hero-highlight {
+  display: inline-block;
+  padding: .04em .04em .14em;
+  background: none !important;
+  color: #4536af !important;
+  line-height: inherit;
+  animation: none;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: #4536af !important;
+}
+body[data-language="te"] .cb-root :is(.cb-hero-subtitle,.cb-hero-card-text,.cb-message,.cb-markdown,.cb-markdown p,.cb-markdown li,.cb-stream-text) {
+  letter-spacing: 0;
+  line-height: 1.75;
+}
+body[data-language="te"] .cb-root :is(.cb-header strong,.cb-header span,.cb-suggestions button,.cb-composer textarea,.cb-helper,.cb-person-copy strong,.cb-person-copy small,.cb-link-copy strong) {
+  letter-spacing: 0;
+  line-height: 1.6;
+}
+body[data-language="te"] .cb-root .cb-hero-card-copy small {
+  letter-spacing: 0;
+  line-height: 1.5;
+  text-transform: none;
+}
+body[data-language="te"] .cb-root .cb-suggestions button { padding-top: 10px; padding-bottom: 10px; }
+body[data-language="te"] .cb-root .cb-composer textarea { padding-top: 12px; padding-bottom: 10px; }
+
 /* Response generation: a travelling OXY spark replaces the old bouncing dots. */
 .cb-root .cb-response-loader{display:flex;min-width:min(310px,100%);flex-direction:column;align-items:flex-start;gap:10px;padding:5px 0 3px;color:#6650cc}
 .cb-generation-copy{display:flex;width:min(290px,72vw);min-width:210px;flex-direction:column;gap:10px}
@@ -1743,6 +1779,21 @@ button.cb-person:hover .cb-person-cta,button.cb-person:focus-visible .cb-person-
 
 /* Constellation motion: both signal dots continuously orbit the OXY core. */
 .cb-hero-constellation .cb-orbit-one{animation:cbConstellationRingClockwise 16s linear infinite;transform-origin:center}
+
+/* Simple, calm thinking state shared by Life and Professions chats. */
+.cb-root .cb-response-loader{display:inline-flex;flex-direction:row;align-items:center;gap:9px;min-width:0;padding:8px 12px;border:1px solid #ebe8f5;border-radius:12px;background:#fbfaff;color:#5e5380;box-shadow:0 4px 14px rgba(86,62,150,.05)}
+.cb-root .cb-response-loader{padding:5px 0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.cb-root .cb-response-loader::before{content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#7459d2;box-shadow:0 0 0 4px rgba(116,89,210,.11);animation:cbSimplePulse 1.5s ease-in-out infinite}
+.cb-root .cb-generation-copy{display:contents}
+.cb-root .cb-thinking-text{min-height:0;background:none;color:#5e5380;font-size:14px;font-weight:650;line-height:1.35;animation:cbSimplePhrase .3s ease both;-webkit-text-fill-color:initial}
+.cb-root .cb-journey-progress{display:none}
+.cb-root .cb-thinking-note{margin-left:3px;padding:0;border:0;border-radius:0;background:transparent;color:#9a93ab;font-size:11px;font-weight:500;line-height:1.35;animation:cbSimplePhrase .35s ease both}
+.cb-root .cb-thinking-note{display:none}
+.cb-root .cb-thinking-note::before{display:none}
+@keyframes cbSimplePulse{50%{opacity:.45;transform:scale(.78)}}
+@keyframes cbSimplePhrase{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+@media(max-width:640px){.cb-root .cb-response-loader{max-width:100%;padding:7px 10px}.cb-root .cb-thinking-text{font-size:13.5px}.cb-root .cb-thinking-note{font-size:10.5px}}
+@media(prefers-reduced-motion:reduce){.cb-root .cb-response-loader::before,.cb-root .cb-thinking-text,.cb-root .cb-thinking-note{animation:none}}
 .cb-hero-constellation .cb-orbit-two{animation:cbConstellationRingCounter 12s linear infinite;transform-origin:center}
 .cb-hero-constellation .cb-orbit-dot{top:50%;right:auto;bottom:auto;left:50%;margin:-4px 0 0 -4px;will-change:transform}
 .cb-hero-constellation .cb-orbit-dot-one{--cb-orbit-radius:43px;animation:cbConstellationDotClockwise 5.2s linear infinite}

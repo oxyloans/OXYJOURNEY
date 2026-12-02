@@ -260,7 +260,6 @@ function AdminDashboardMain({ onLogout }: { onLogout: () => void }) {
                 }}
               />
             </div>
-            <span className="ad-brand-tag ad-hide-mobile">Every journey, one partner</span>
             <span className="ad-brand-badge ad-hide-mobile">Admin Console</span>
           </div>
 

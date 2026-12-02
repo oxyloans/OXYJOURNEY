@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState, useEffect } from "react";
 import { VIBE_CODE_STORAGE } from "./services/vibeCodeApi";
 import HomeLanding from "./components/HomeLanding";
+import { LanguageProvider, LegacyUiTranslator } from "./i18n/LanguageContext";
 const BusinessCardPage = lazy(() => import("./components/BusinessCardPage"));
 const SessionChatPage = lazy(() => import("./components/SessionChatPage"));
 
@@ -68,8 +69,11 @@ function usePathListener(setPath) {
 
 export default function App() {
   return (
-    <Suspense fallback={<main className="route-loading" role="status" aria-live="polite">Loading OXYJOURNEYS…</main>}>
-      <AppRoutes />
-    </Suspense>
+    <LanguageProvider>
+      <LegacyUiTranslator />
+      <Suspense fallback={<main className="route-loading" role="status" aria-live="polite">Loading OXYJOURNEYS…</main>}>
+        <AppRoutes />
+      </Suspense>
+    </LanguageProvider>
   );
 }

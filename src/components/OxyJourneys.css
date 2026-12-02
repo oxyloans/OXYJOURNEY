@@ -3199,6 +3199,16 @@ a.oxj-history-item * {
 
 .oxj-sidebar .oxj-history-head small { display: none; }
 
+/* Keep Telugu vowel signs and below-baseline marks visible in compact sidebar
+   controls and one-line chat-history rows. */
+body[data-language="te"] .oxj-sidebar :is(.oxj-section-label,.oxj-history-head small,.oxj-session-history-copy strong,.oxj-session-history-copy small,.oxj-stage-description,.oxj-stage-save-hint,.oxj-life-trigger strong,.oxj-journey-row strong,.oxj-journey-row small,.oxj-mode-tabs button,.oxj-history-main-tab,.oxj-search input,.oxj-select-wrap select) {
+  letter-spacing: 0;
+  line-height: 1.6;
+}
+body[data-language="te"] .oxj-sidebar .oxj-session-history-item { min-height: 46px; }
+body[data-language="te"] .oxj-sidebar .oxj-session-history-copy strong { padding-block: 2px 3px; }
+body[data-language="te"] .oxj-sidebar :is(.oxj-mode-tabs button,.oxj-history-main-tab,.oxj-stage-save-button,.oxj-journey-more) { min-height: 44px; }
+
 .oxj-sidebar .oxj-history-count {
   min-width: 22px;
   height: 20px;

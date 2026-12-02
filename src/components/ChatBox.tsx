@@ -15,6 +15,7 @@ import {
   type ReactNode,
 } from "react";
 import { chatUrlFromReply, withoutRepeatedChatLink } from "../services/connectionChat";
+import { translatePrefill, translateUiText, useLanguage } from "../i18n/LanguageContext";
 import ChatWindowLink from "./ChatWindowLink";
 import "./ChatBox.css";
 
@@ -118,6 +119,7 @@ function CodeBlock({
   className?: string;
   children?: React.ReactNode;
 }) {
+  const { t } = useLanguage();
   const [copied, setCopied] = useState(false);
   const match = /language-(\w+)/.exec(className || "");
   const language = match ? match[1] : "";
@@ -149,17 +151,17 @@ function CodeBlock({
           type="button"
           className="cb-code-copy"
           onClick={handleCopy}
-          aria-label="Copy code"
+          aria-label={t("Copy code", "కోడ్ కాపీ చేయండి")}
         >
           {copied ? (
             <>
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M20 6 9 17l-5-5" /></svg>
-              <span>Copied!</span>
+              <span>{t("Copied!", "కాపీ అయింది!")}</span>
             </>
           ) : (
             <>
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
-              <span>Copy code</span>
+              <span>{t("Copy code", "కోడ్ కాపీ చేయండి")}</span>
             </>
           )}
         </button>
@@ -181,6 +183,7 @@ const markdownComponents = {
     </div>
   ),
   a: ({ href, children, node: _node, ...props }: any) => {
+    const telugu = document.documentElement.lang === "te";
     const label = textOf(children).trim();
     // A bare URL (label is the URL itself) becomes a tidy "open link" button instead of raw text.
     if (href && /^https?:\/\//i.test(label)) {
@@ -191,7 +194,7 @@ const markdownComponents = {
           <span className="cb-link-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg>
           </span>
-          <span className="cb-link-copy"><strong>{host}</strong><small>Open in a new tab</small></span>
+          <span className="cb-link-copy"><strong>{host}</strong><small>{telugu ? "కొత్త ట్యాబ్‌లో తెరవండి" : "Open in a new tab"}</small></span>
           <svg className="cb-link-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
         </a>
       );
@@ -203,7 +206,7 @@ const markdownComponents = {
           <span className="cb-chat-cta-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11a8 8 0 0 1-8 8H7l-4 3V7a5 5 0 0 1 5-5h5a8 8 0 0 1 8 9Z" /></svg>
           </span>
-          <span className="cb-chat-cta-copy"><strong>Open chat window</strong><small>Talk to your partner directly</small></span>
+          <span className="cb-chat-cta-copy"><strong>{telugu ? "చాట్ విండో తెరవండి" : "Open chat window"}</strong><small>{telugu ? "మీ భాగస్వామితో నేరుగా మాట్లాడండి" : "Talk to your partner directly"}</small></span>
           <svg className="cb-chat-cta-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" /></svg>
         </a>
       );
@@ -221,26 +224,26 @@ const markdownComponents = {
 
 // Rotating journey stages keep longer responses feeling active without inventing a percentage.
 const THINKING_TERMS = [
-  "Listening to what matters",
-  "Understanding your goal",
-  "Mapping the best path",
-  "Exploring relevant options",
-  "Scanning the OXY network",
-  "Connecting the right signals",
-  "Finding your strongest match",
-  "Shaping your next step",
+  "Reviewing your request",
+  "Processing your request",
+  "Preparing your response",
 ];
 
 function ThinkingIndicator({ longer }: { longer: boolean }) {
+  const { isTelugu, t } = useLanguage();
   const [index, setIndex] = useState(() => Math.floor(Math.random() * THINKING_TERMS.length));
   useEffect(() => {
     const timer = window.setInterval(() => setIndex(current => (current + 1) % THINKING_TERMS.length), 2400);
     return () => window.clearInterval(timer);
   }, []);
   return (
-    <div className="cb-response-loader" role="status" aria-label="OXY AI is preparing a response">
+    <div className="cb-response-loader" role="status" aria-label={t("OXY AI is preparing a response", "OXY AI సమాధానాన్ని సిద్ధం చేస్తోంది")}>
       <div className="cb-generation-copy">
-        <span key={index} className="cb-thinking-text">{THINKING_TERMS[index]}</span>
+        <span key={index} className="cb-thinking-text">{isTelugu ? [
+          "మీ అభ్యర్థనను పరిశీలిస్తున్నాను",
+          "మీ అభ్యర్థనను ప్రాసెస్ చేస్తున్నాను",
+          "మీ సమాధానాన్ని సిద్ధం చేస్తున్నాను",
+        ][index] : THINKING_TERMS[index]}</span>
         <span className="cb-journey-progress" aria-hidden="true">
           <i className="cb-journey-node cb-journey-node-one" />
           <i className="cb-journey-node cb-journey-node-two" />
@@ -250,7 +253,7 @@ function ThinkingIndicator({ longer }: { longer: boolean }) {
           </span>
         </span>
       </div>
-      {longer && <span className="cb-thinking-note">Still working—finding the most useful answer</span>}
+      {longer && <span className="cb-thinking-note">{t("Still working—finding the most useful answer", "ఇంకా పరిశీలిస్తున్నాను—మీకు అత్యంత ఉపయోగకరమైన సమాధానాన్ని సిద్ధం చేస్తున్నాను")}</span>}
     </div>
   );
 }
@@ -282,6 +285,7 @@ const peopleMarkdownComponents = {
     ...markdownComponents,
     ol: ({ children, ...props }: any) => {
       const picker = useContext(PickPersonContext);
+      const telugu = document.documentElement.lang === "te";
       const items = Children.toArray(children).filter(isValidElement) as any[];
       const people = items.length > 0 && items.every(item => /\s[—–-]\s/.test(textOf(item.props.children)));
       if (!people) return <ol {...props}>{children}</ol>;
@@ -302,11 +306,11 @@ const peopleMarkdownComponents = {
                   {tags.length > 0 && (
                     <span className="cb-person-tags">
                       {tags.slice(0, 3).map(tag => <em key={tag}>{tag}</em>)}
-                      {tags.length > 3 && <em className="is-more" title={tags.slice(3).join(", ")}>+{tags.length - 3} more</em>}
+                      {tags.length > 3 && <em className="is-more" title={tags.slice(3).join(", ")}>+{tags.length - 3} {telugu ? "మరిన్ని" : "more"}</em>}
                     </span>
                   )}
                 </span>
-                {picker && <span className="cb-person-cta">{connected ? "Connected" : "Connect"}{!connected && <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" /></svg>}</span>}
+                {picker && <span className="cb-person-cta">{connected ? (telugu ? "కనెక్ట్ అయ్యారు" : "Connected") : (telugu ? "కనెక్ట్ అవ్వండి" : "Connect")}{!connected && <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" /></svg>}</span>}
               </>
             );
             return picker ? (
@@ -357,6 +361,7 @@ export default function ChatBox({
   onBeforeSend,
   resumeMessage,
 }: ChatBoxProps) {
+  const { isTelugu, t } = useLanguage();
   const cleanInitialConversations = useMemo(
     () =>
       initialConversations.map((c) => ({
@@ -424,7 +429,7 @@ export default function ChatBox({
     if (listening) { stopVoice(); return; }
     setVoiceError("");
     const recognition = new SpeechRecognitionCtor();
-    recognition.lang = navigator.language || "en-IN";
+    recognition.lang = isTelugu ? "te-IN" : "en-IN";
     recognition.continuous = true;
     recognition.interimResults = true;
     const base = input.trim() ? input.trim() + " " : "";
@@ -435,9 +440,9 @@ export default function ChatBox({
     };
     recognition.onerror = (event: any) => {
       const code = event?.error;
-      if (code === "not-allowed" || code === "service-not-allowed") setVoiceError("Microphone access is blocked. Allow it in your browser settings and try again.");
-      else if (code === "no-speech") setVoiceError("I didn't hear anything. Tap the mic and try again.");
-      else if (code !== "aborted") setVoiceError("Voice input stopped. Please try again.");
+      if (code === "not-allowed" || code === "service-not-allowed") setVoiceError(t("Microphone access is blocked. Allow it in your browser settings and try again.", "మైక్రోఫోన్ అనుమతి బ్లాక్ అయింది. బ్రౌజర్ సెట్టింగ్స్‌లో అనుమతించి మళ్లీ ప్రయత్నించండి."));
+      else if (code === "no-speech") setVoiceError(t("I didn't hear anything. Tap the mic and try again.", "మీ మాట వినిపించలేదు. మైక్ నొక్కి మళ్లీ మాట్లాడండి."));
+      else if (code !== "aborted") setVoiceError(t("Voice input stopped. Please try again.", "వాయిస్ ఇన్‌పుట్ ఆగిపోయింది. మళ్లీ ప్రయత్నించండి."));
     };
     recognition.onend = () => {
       recognitionRef.current = null;
@@ -449,6 +454,20 @@ export default function ChatBox({
   }
 
   useEffect(() => () => { try { recognitionRef.current?.abort(); } catch { /* ignore */ } }, []);
+
+  function speakResponse(text: string) {
+    if (typeof window === "undefined" || !("speechSynthesis" in window) || !text.trim()) return;
+    const plain = text.replace(/https?:\/\/\S+/g, "").replace(/[*_`#>|\[\]()~-]/g, " ").replace(/\s+/g, " ").trim();
+    if (!plain) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(plain);
+    utterance.lang = isTelugu ? "te-IN" : "en-IN";
+    const voices = window.speechSynthesis.getVoices();
+    const preferred = voices.find(voice => voice.lang.toLowerCase().startsWith(isTelugu ? "te" : "en-in"));
+    if (preferred) utterance.voice = preferred;
+    utterance.rate = isTelugu ? 0.92 : 1;
+    window.speechSynthesis.speak(utterance);
+  }
 
   const activeConversation = useMemo(
     () =>
@@ -589,21 +608,23 @@ export default function ChatBox({
       });
 
       await drainText();
+      const completedReply = conversationsRef.current.find(conversation => conversation.id === conversationId)?.messages.find(item => item.id === assistantId)?.content || "";
       updateConversationMessages(conversationId, (messages) =>
         messages.map((item) =>
           item.id === assistantId ? { ...item, streaming: false } : item
         )
       );
+      if (isTelugu && completedReply.trim()) speakResponse(completedReply);
     } catch (error) {
       flushText();
       console.error("ChatBox send failed", error);
-      const detail = error instanceof Error ? error.message : "Unable to complete the response.";
+      const detail = error instanceof Error ? error.message : t("Unable to complete the response.", "సమాధానాన్ని పూర్తి చేయలేకపోయాం.");
       const explanation = error instanceof Error && error.name === "TimeoutError"
-        ? "The response took too long. Please try again."
+        ? t("The response took too long. Please try again.", "సమాధానం రావడానికి ఎక్కువ సమయం పట్టింది. దయచేసి మళ్లీ ప్రయత్నించండి.")
         : /failed to fetch|network|load failed/i.test(detail)
-          ? "Could not reach the chat service. Check your connection and try again."
+          ? t("Could not reach the chat service. Check your connection and try again.", "చాట్ సేవను చేరుకోలేకపోయాం. మీ ఇంటర్నెట్ కనెక్షన్‌ను చూసి మళ్లీ ప్రయత్నించండి.")
           : error instanceof Error && error.name === "AbortError"
-            ? "The response was interrupted. Please try again."
+            ? t("The response was interrupted. Please try again.", "సమాధానం మధ్యలో ఆగిపోయింది. దయచేసి మళ్లీ ప్రయత్నించండి.")
             : detail;
       setSendError(explanation);
       setInput(current => current || message);
@@ -615,7 +636,7 @@ export default function ChatBox({
                 streaming: false,
                 content:
                   item.content ||
-                  "The response could not be completed. Your message is ready to retry below.",
+                  t("The response could not be completed. Your message is ready to retry below.", "సమాధానాన్ని పూర్తి చేయలేకపోయాం. మీ సందేశాన్ని కింద మళ్లీ పంపవచ్చు."),
               }
             : item
         )
@@ -682,7 +703,7 @@ export default function ChatBox({
     setShowJumpButton(distance > 180);
   }
 
-  const membersLabel = members.length > 1 ? `${members.length} participants` : currentUser.name;
+  const membersLabel = members.length > 1 ? t(`${members.length} participants`, `${members.length} మంది పాల్గొంటున్నారు`) : currentUser.name;
   const isBusy = sending || busy;
   const visibleMessages = useMemo(() => {
     return filterIntroMessages(activeConversation?.messages || []);
@@ -724,8 +745,8 @@ export default function ChatBox({
   }, [headerTitle]);
 
   const fullWelcomeText = useMemo(() => {
-    return `Welcome to ${targetJourneyName}`;
-  }, [targetJourneyName]);
+    return t(`Welcome to ${targetJourneyName}`, `${translateUiText(targetJourneyName)}కు స్వాగతం`);
+  }, [targetJourneyName, t]);
 
   return (
     <section
@@ -809,17 +830,18 @@ export default function ChatBox({
                       className="cb-hero-card"
                       disabled={isBusy}
                       onClick={() => {
+                        const prefill = isTelugu ? translatePrefill(suggestion) : suggestion;
                         if (suggestionsAutoSubmit) {
-                          void submit(suggestion);
+                          void submit(prefill);
                         } else {
-                          setInput(suggestion);
+                          setInput(prefill);
                           inputRef.current?.focus();
                         }
                       }}
                     >
                       <span className="cb-hero-card-copy">
                         <small>{index === 0 ? "Popular starting point" : "Suggested prompt"}</small>
-                        <span className="cb-hero-card-text">{suggestion}</span>
+                        <span className="cb-hero-card-text">{isTelugu ? translatePrefill(suggestion) : suggestion}</span>
                       </span>
                       <span className="cb-hero-card-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -857,22 +879,26 @@ export default function ChatBox({
                             </PickPersonContext.Provider>
                             {!message.streaming && message.content && (
                               <div className="cb-message-actions">
+                                <button type="button" className="cb-copy-button cb-speak-button" onClick={() => speakResponse(message.content)} title={t("Read response aloud", "సమాధానాన్ని వాయిస్‌లో వినండి")} aria-label={t("Read response aloud", "సమాధానాన్ని వాయిస్‌లో వినండి")}>
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>
+                                  <span>{t("Listen", "వినండి")}</span>
+                                </button>
                                 <button
                                   type="button"
                                   className="cb-copy-button"
                                   onClick={() => handleCopyMessage(message.id, message.content)}
-                                  title="Copy response"
-                                  aria-label="Copy response"
+                                  title={t("Copy response", "సమాధానాన్ని కాపీ చేయండి")}
+                                  aria-label={t("Copy response", "సమాధానాన్ని కాపీ చేయండి")}
                                 >
                                   {copiedMessageId === message.id ? (
                                     <>
                                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
-                                      <span>Copied</span>
+                                      <span>{t("Copied", "కాపీ అయింది")}</span>
                                     </>
                                   ) : (
                                     <>
                                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
-                                      <span>Copy</span>
+                                      <span>{t("Copy", "కాపీ")}</span>
                                     </>
                                   )}
                                 </button>
@@ -880,13 +906,13 @@ export default function ChatBox({
                                   type="button"
                                   className={`cb-copy-button cb-like-button ${likedMessageIds[message.id] ? "is-liked" : ""}`}
                                   onClick={() => toggleLikeMessage(message.id)}
-                                  title={likedMessageIds[message.id] ? "Marked helpful" : "Helpful response"}
-                                  aria-label="Mark response as helpful"
+                                  title={likedMessageIds[message.id] ? t("Marked helpful", "ఉపయోగకరంగా గుర్తించారు") : t("Helpful response", "ఉపయోగకరమైన సమాధానం")}
+                                  aria-label={t("Mark response as helpful", "సమాధానాన్ని ఉపయోగకరంగా గుర్తించండి")}
                                 >
                                   <svg width="13" height="13" viewBox="0 0 24 24" fill={likedMessageIds[message.id] ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                     <path d="M7 10v12M15 10.5a3 3 0 0 0-3-3l-2 1v-3.5a2.5 2.5 0 0 0-5 0V11l-3 3v8h14.5a2.5 2.5 0 0 0 2.5-2.5V13a2.5 2.5 0 0 0-2.5-2.5h-1.5z" />
                                   </svg>
-                                  <span>{likedMessageIds[message.id] ? "Helpful ✓" : "Helpful"}</span>
+                                  <span>{likedMessageIds[message.id] ? t("Helpful ✓", "ఉపయోగకరం ✓") : t("Helpful", "ఉపయోగకరం")}</span>
                                 </button>
                               </div>
                             )}
@@ -914,7 +940,7 @@ export default function ChatBox({
 
           {features.scrollToBottom && showJumpButton && (
             <button className="cb-jump" type="button" onClick={scrollToLatest}>
-              ↓ Latest
+              ↓ {t("Latest", "తాజాది")}
             </button>
           )}
         </div>
@@ -944,7 +970,7 @@ export default function ChatBox({
               {listening ? (
                 <>
                   <span className="cb-voice-bars" aria-hidden="true"><i /><i /><i /><i /><i /></span>
-                  <span>Listening… speak now. Tap the mic to stop, then edit if needed.</span>
+                  <span>{t("Listening… speak now. Tap the mic to stop, then edit if needed.", "వింటున్నాను… ఇప్పుడు మాట్లాడండి. ఆపడానికి మైక్ నొక్కండి; అవసరమైతే తర్వాత సవరించండి.")}</span>
                 </>
               ) : (
                 <span>{voiceError}</span>
@@ -996,9 +1022,9 @@ export default function ChatBox({
                 className={`cb-mic${listening ? " is-listening" : ""}`}
                 onClick={toggleVoice}
                 disabled={isBusy}
-                aria-label={listening ? "Stop voice input" : "Start voice input"}
+                aria-label={listening ? t("Stop voice input", "వాయిస్ ఇన్‌పుట్ ఆపండి") : t("Start voice input", "వాయిస్ ఇన్‌పుట్ ప్రారంభించండి")}
                 aria-pressed={listening}
-                title={listening ? "Stop recording" : "Speak your message"}
+                title={listening ? t("Stop recording", "రికార్డింగ్ ఆపండి") : t("Speak your message", "మీ సందేశాన్ని మాట్లాడండి")}
               >
                 {listening ? (
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" /></svg>
