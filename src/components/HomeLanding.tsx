@@ -151,7 +151,7 @@ export default function HomeLanding({ onStart, onBusinessCard }: HomeLandingProp
       <main className="hl-main">
         <section className="hl-hero hl-shell">
           <h1>How can we help you today?</h1>
-          <p className="hl-sub">Tell us what you need. We&rsquo;ll map it to the right people, services and opportunities across OXY Journeys.</p>
+          <p className="hl-sub">Tell us what you need. We&rsquo;ll map it to the right people, services and opportunities across oxyjourneys.</p>
 
           <form className="hl-prompt" onSubmit={submit}>
             <span className="hl-prompt-icon" aria-hidden="true">
