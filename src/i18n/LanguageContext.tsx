@@ -4,6 +4,8 @@ export type AppLanguage = "en" | "te";
 const LANGUAGE_KEY = "oxyjourneys_language";
 export const TELUGU_LOGO = "/telugu-oxyjourneys-logo.png";
 
+const normalizeBrandName = (value: string) => value.replace(/OXY Journeys|OXY జర్నీస్/g, "OXYJOURNEYS");
+
 const exact: Record<string, string> = {
   "How can we help you today?": "ఈ రోజు మేము మీకు ఎలా సహాయపడగలం?",
   "Tell us what you need. We’ll map it to the right people, services and opportunities across OXY Journeys.": "మీకు ఏమి కావాలో చెప్పండి. OXY జర్నీస్‌లో సరైన వ్యక్తులు, సేవలు, అవకాశాలతో మిమ్మల్ని కలుపుతాం.",
@@ -110,7 +112,7 @@ const exact: Record<string, string> = {
   "Complete OXY Ecosystem": "పూర్తి OXY ఎకోసిస్టమ్", "Explore the OXY ecosystem": "OXY ఎకోసిస్టమ్‌ను అన్వేషించండి", "Open": "తెరవండి",
   "Loans": "లోన్స్", "From": "నుండి", "Apply for an OXYLoans loan": "OXYLoans లోన్‌కు దరఖాస్తు చేయండి",
   "Our primary business": "మా ప్రధాన వ్యాపారం", "Apply Now": "ఇప్పుడే దరఖాస్తు చేయండి",
-  "to": "వరకు", "₹5,000 Crore": "₹5,000 కోట్లు", "Explore OXYJOURNEYS": "OXYJOURNEYS‌ను అన్వేషించండి",
+  "to": "వరకు", "₹5,000 Crore": "₹5,000 కోట్లు", "Explore OXYJOURNEYS": "OXYJOURNEYSను అన్వేషించండి", "Explore OXY Global Ecosystem": "OXY గ్లోబల్ ఎకోసిస్టమ్‌ను అన్వేషించండి",
   "Show the OXY ecosystem link": "OXY ఎకోసిస్టమ్ లింక్‌ను చూపించండి",
   "OXY Global Ecosystem": "OXY గ్లోబల్ ఎకోసిస్టమ్", "Entry points": "ప్రవేశ మార్గాలు", "Access the OXY ecosystem": "OXY ఎకోసిస్టమ్‌ను యాక్సెస్ చేయండి",
   "UI-based journey": "UI ఆధారిత జర్నీ", "AI-based journey": "AI ఆధారిత జర్నీ", "Connect to the ecosystem": "ఎకోసిస్టమ్‌తో కనెక్ట్ అవ్వండి",
@@ -256,6 +258,7 @@ export function translateUiText(value: string): string {
     .replace(/Life Journey/g, "లైఫ్ జర్నీ")
     .replace(/Journeys/g, "జర్నీస్").replace(/Journey/g, "జర్నీ")
     .replace(/journeys/g, "జర్నీస్").replace(/journey/g, "జర్నీ");
+  translated = normalizeBrandName(translated);
   if (translated === trimmed) return value;
   const offset = value.indexOf(trimmed);
   return value.slice(0, offset) + translated + value.slice(offset + trimmed.length);
@@ -295,7 +298,7 @@ export function LegacyUiTranslator() {
         const node = root as Text; if (excluded(node)) return;
         const current = node.nodeValue || "", old = legacyTextState.get(node);
         const source = old && current === old.translated ? old.source : current;
-        const translated = language === "te" ? translateUiText(source) : source;
+        const translated = language === "te" ? translateUiText(source) : normalizeBrandName(source);
         legacyTextState.set(node, { source, translated }); if (current !== translated) node.nodeValue = translated; return;
       }
       if (!(root instanceof Element) || root.matches(".cb-markdown, .cb-message.user, .cb-person-copy, script, style, [data-no-auto-translate]") || root.closest(".cb-markdown, .cb-message.user, .cb-person-copy")) return;
@@ -304,14 +307,14 @@ export function LegacyUiTranslator() {
         let map = legacyAttributeState.get(root); if (!map) { map = new Map(); legacyAttributeState.set(root, map); }
         const current = root.getAttribute(attr) || "", old = map.get(attr);
         const source = old && current === old.translated ? old.source : current;
-        const translated = language === "te" ? translateUiText(source) : source;
+        const translated = language === "te" ? translateUiText(source) : normalizeBrandName(source);
         map.set(attr, { source, translated }); if (current !== translated) root.setAttribute(attr, translated);
       }
       if (root instanceof HTMLImageElement && /oxyjourneys-logo/i.test(root.src)) {
         if (!root.dataset.englishLogo) root.dataset.englishLogo = root.getAttribute("src") || "";
         root.src = language === "te" ? TELUGU_LOGO : root.dataset.englishLogo;
         root.dataset.languageLogo = language;
-        root.alt = language === "te" ? "OXY జర్నీస్" : "OXY Journeys";
+        root.alt = "OXYJOURNEYS";
       }
       Array.from(root.childNodes).forEach(visit);
     };

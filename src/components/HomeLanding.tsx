@@ -3,6 +3,7 @@ import Icon3D from "./Icon3D";
 import HomeHeader from "./HomeHeader";
 import { LanguageToggle, useLanguage } from "../i18n/LanguageContext";
 import LoanPromotionCard from "./LoanPromotionCard";
+import { LIFE_STAGE_EXAMPLES, LIFE_STAGES, TOP_CLASSIFICATIONS, classificationSuggestions } from "../data/journeyData";
 // @ts-ignore CSS is loaded by the bundler; TypeScript may not have a CSS module declaration.
 import "./HomeLanding.css";
 import FloatingTollFreeHelpline from "./FloatingTollFreeHelpline";
@@ -29,12 +30,14 @@ const SpeechRecognitionCtor = typeof window === "undefined"
   ? null
   : (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition || null;
 
-/** Ready-made messages; each opens its matching life journey or profession and sends the message there. */
+/** Ready-made messages built from every life-stage and profession catalogue entry. */
 const PREFILLS: Prefill[] = [
-  { text: "I want to study abroad", kind: "life", stageId: "youth-career" },
-  { text: "I am looking for a Doctor", kind: "profession", classification: "Doctor" },
-  { text: "I am looking for a home loan", kind: "life", stageId: "work-family" },
-  { text: "I need a CA to file my income tax returns", kind: "profession", classification: "Chartered Accountant" },
+  ...LIFE_STAGES.flatMap(stage =>
+    (LIFE_STAGE_EXAMPLES[stage.id] || []).map(text => ({ text, kind: "life" as const, stageId: stage.id }))
+  ),
+  ...TOP_CLASSIFICATIONS.flatMap(item =>
+    classificationSuggestions(item).map(text => ({ text, kind: "profession" as const, classification: item.name }))
+  ),
 ];
 
 /** Card that tilts toward the pointer. */
@@ -61,6 +64,7 @@ export default function HomeLanding({ onStart, onBusinessCard }: HomeLandingProp
   const { isTelugu, t } = useLanguage();
   const [prompt, setPrompt] = useState("");
   const [listening, setListening] = useState(false);
+  const [prefillOffset, setPrefillOffset] = useState(0);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const promptRef = useRef("");
   const recognitionRef = useRef<any>(null);
@@ -78,6 +82,17 @@ export default function HomeLanding({ onStart, onBusinessCard }: HomeLandingProp
     voiceStopRequested.current = true;
     try { recognitionRef.current?.abort(); } catch { /* recognition already stopped */ }
   }, []);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setPrefillOffset(offset => (offset + 4) % PREFILLS.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const visiblePrefills = Array.from({ length: Math.min(3, PREFILLS.length) }, (_, offset) =>
+    PREFILLS[(prefillOffset + offset) % PREFILLS.length]
+  );
 
   function submit(event?: FormEvent) {
     event?.preventDefault();
@@ -151,7 +166,7 @@ export default function HomeLanding({ onStart, onBusinessCard }: HomeLandingProp
       <main className="hl-main">
         <section className="hl-hero hl-shell">
           <h1>How can we help you today?</h1>
-          <p className="hl-sub">Tell us what you need. We&rsquo;ll map it to the right people, services and opportunities across oxyjourneys.</p>
+          <p className="hl-sub">Tell us what you need. We&rsquo;ll map it to the right people, services and opportunities across OXY Journeys.</p>
 
           <form className="hl-prompt" onSubmit={submit}>
             <span className="hl-prompt-icon" aria-hidden="true">
@@ -162,11 +177,12 @@ export default function HomeLanding({ onStart, onBusinessCard }: HomeLandingProp
               value={prompt}
               onChange={event => setPrompt(event.target.value)}
               onKeyDown={handleKeyDown}
-              rows={2}
+              rows={1}
               placeholder="Tell us what you need help with…"
               aria-label="Tell us what you need"
+              className="hl-textarea"
             />
-            {SpeechRecognitionCtor && <button type="button" className={`hl-voice${listening ? " is-listening" : ""}`} onClick={toggleVoiceInput} aria-pressed={listening} aria-label={listening ? t("Stop voice input", "వాయిస్ ఇన్‌పుట్ ఆపండి") : t("Start voice input", "వాయిస్ ఇన్‌పుట్ ప్రారంభించండి")} title={listening ? t("Stop recording", "రికార్డింగ్ ఆపండి") : t("Speak your message", "మీ సందేశాన్ని మాట్లాడండి")}>
+            {SpeechRecognitionCtor && <button type="button" className={`hl-voice${listening ? " is-listening" : ""}`} onClick={toggleVoiceInput} aria-pressed={listening} aria-label={listening ? t("Stop voice input", "వాయిస్ ఇన్‌పుట్ ఆపండి") : t("Start voice input", "వాయిస్ ఇన్‌పుట్ ప్రారంభించండి")} title={listening ? t("Stop recording", "రికార్డింగ్ ఆపండి") : t("Speak your message", "మీ సందేశాన్నi మாட்லாட்டின்")}>
               {listening
                 ? <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" /></svg>
                 : <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>}
@@ -176,8 +192,8 @@ export default function HomeLanding({ onStart, onBusinessCard }: HomeLandingProp
             </button>
           </form>
 
-          <div className="hl-quick" aria-label="Suggested messages">
-            {PREFILLS.map(item => (
+          <div className="hl-quick" aria-label="Suggested messages" aria-live="polite">
+            {visiblePrefills.map(item => (
               <button
                 key={item.text}
                 type="button"
@@ -203,7 +219,7 @@ export default function HomeLanding({ onStart, onBusinessCard }: HomeLandingProp
         </section>
 
         <section className="hl-section hl-shell" aria-labelledby="hl-explore-title">
-          <h2 id="hl-explore-title">Explore OXYJOURNEYS</h2>
+          <h2 id="hl-explore-title">{t("Explore OXYJOURNEYS", "OXYJOURNEYSను అన్వేషించండి")}</h2>
           <div className="hl-cards">
             <TiltCard className="hl-card hl-card-life" onClick={() => onStart({ view: "life-cycle" })}>
               <span className="hl-card-icon">

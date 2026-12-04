@@ -1055,7 +1055,7 @@ const adapter: ChatBoxAdapter = {
               </button>
             </div>
           }
-          headerTitle={chatContext?.title || (mode === "life-cycle" ? (stage?.title || "Birth & Early Life") : mode === "profession" ? "Professions" : "Oxyjourneys AI")}
+          headerTitle={chatContext?.title || (mode === "life-cycle" ? (stage?.title || "Birth & Early Life") : mode === "profession" ? "Professions" : "OXY Journeys AI")}
           headerSubtitle={
             chatContext?.subtitle ||
             (mode === "life-cycle" ? "Life Journey" : mode === "profession" ? "Choose a profession to meet the right people" : "Ask directly or choose a Life Journey or Platform Journey")
@@ -1063,9 +1063,9 @@ const adapter: ChatBoxAdapter = {
           inputPlaceholder={
             chatContext
               ? `Ask about ${chatContext.title.toLowerCase()}...`
-              : "Ask anything to start your Oxyjourneys ..."
+              : "Ask anything to start your OXY Journey..."
           }
-          helperText="Oxyjourneys AI can make mistakes. Verify important financial or career information."
+          helperText="OXY AI can make mistakes. Verify important financial or career information."
           busy={loading}
           onMessagesChange={syncChatBoxMessages}
           emptyState={
@@ -1089,7 +1089,7 @@ const adapter: ChatBoxAdapter = {
             <div className="oxj-logout-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m7 14 5-5-5-5m5 5H9" /></svg>
             </div>
-            <span className="oxj-login-kicker">OXYJOURNEYS</span>
+            <span className="oxj-login-kicker">OXY JOURNEYS</span>
             <h2 id="oxj-logout-title">Log out of your account?</h2>
             <p id="oxj-logout-desc">Are you sure you want to log out? You can log in again anytime to continue your journey.</p>
             <div className="oxj-logout-actions">

@@ -739,7 +739,7 @@ export default function ChatBox({
 
   const targetJourneyName = useMemo(() => {
     if (!headerTitle || headerTitle === "OXY Journeys AI" || headerTitle === "OXY Journeys") {
-      return "OxyJourneys";
+      return "OXY Journeys";
     }
     return headerTitle.replace(/\s+journeys?$/i, "").trim();
   }, [headerTitle]);

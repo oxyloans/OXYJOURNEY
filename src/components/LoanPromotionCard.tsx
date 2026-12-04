@@ -1,5 +1,6 @@
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useState } from "react";
 import EcosystemModal from "./EcosystemModal";
+import LenderInvestorModal from "./LenderInvestorModal";
 import { useLanguage } from "../i18n/LanguageContext";
 import "./LoanPromotionCard.css";
 
@@ -8,9 +9,8 @@ export default function LoanPromotionCard() {
   const [ecosystemOpen, setEcosystemOpen] = useState(
     () => window.location.hash === "#oxy-ecosystem",
   );
-  const [ecosystemLinkOpen, setEcosystemLinkOpen] = useState(false);
+  const [lenderInvestorOpen, setLenderInvestorOpen] = useState(false);
   const ecosystemHref = `${window.location.pathname}${window.location.search}#oxy-ecosystem`;
-  const ecosystemDisplayUrl = "oxyjourneys.com";
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -20,10 +20,8 @@ export default function LoanPromotionCard() {
     return () => window.removeEventListener("hashchange", handleHashChange);
   }, []);
 
-  const openEcosystem = (event: MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault();
+  const openEcosystem = () => {
     window.history.pushState({}, "", ecosystemHref);
-    setEcosystemLinkOpen(false);
     setEcosystemOpen(true);
   };
 
@@ -52,6 +50,7 @@ export default function LoanPromotionCard() {
           />
 
           <div className="oxl-promo__content">
+            <section className="oxl-promo__panel" aria-labelledby="oxl-promo-title">
             <div className="oxl-promo__copy">
               <span className="oxl-promo__eyebrow">
                 <i aria-hidden="true" />
@@ -60,6 +59,7 @@ export default function LoanPromotionCard() {
               <h2 id="oxl-promo-title" className="oxl-promo__amount">
                 <span>{t("Loans", "లోన్స్")}</span>
               </h2>
+              <p className="oxl-promo__rate oxl-promo__rate--placeholder" aria-hidden="true">&nbsp;</p>
               <p className="oxl-promo__intro">
                 <span>{t("From", "నుండి")}</span>
                 <strong>₹5,000</strong>
@@ -83,28 +83,53 @@ export default function LoanPromotionCard() {
                 <button
                   type="button"
                   className="oxl-promo__info"
-                  onClick={() => setEcosystemLinkOpen((open) => !open)}
+                  onClick={openEcosystem}
                   aria-label="Show the OXY ecosystem link"
-                  aria-expanded={ecosystemLinkOpen}
-                  aria-controls="oxl-ecosystem-link"
                 >
                   <span aria-hidden="true">i</span>
+                  <strong>{t("Explore OXY Global Ecosystem", "OXY గ్లోబల్ ఎకోసిస్టమ్‌ను అన్వేషించండి")}</strong>
                 </button>
               </div>
 
-              {ecosystemLinkOpen && (
-                <div id="oxl-ecosystem-link" className="oxl-promo__link-card">
-                  <span>Complete OXY Ecosystem</span>
-                  <a href={ecosystemHref} onClick={openEcosystem}>
-                    <span className="oxl-promo__link-copy">
-                      <strong>Explore the OXY ecosystem</strong>
-                      <small>{ecosystemDisplayUrl}</small>
-                    </span>
-                    <span className="oxl-promo__link-action">Open</span>
-                  </a>
-                </div>
-              )}
             </div>
+            </section>
+
+            <section className="oxl-promo__panel oxl-promo__panel--invest" aria-labelledby="oxl-invest-title">
+              <div className="oxl-promo__copy">
+                <span className="oxl-promo__eyebrow">
+                  <i aria-hidden="true" />
+                  {t("Our investment business", "మా పెట్టుబడి వ్యాపారం")}
+                </span>
+                <h2 id="oxl-invest-title" className="oxl-promo__amount">
+                  <span>{t("Lend / Invest", "లెండ్ / ఇన్వెస్ట్")}</span>
+                </h2>
+                <p className="oxl-promo__rate">
+                  <span>{t("Earn up to", "గరిష్ఠంగా")}</span>
+                  <strong>1.75%</strong>
+                  <small>{t("monthly", "నెలకు")}</small>
+                  <b aria-hidden="true">·</b>
+                  <strong>24%</strong>
+                  <small>{t("yearly", "ఏటా")}</small>
+                </p>
+                <p className="oxl-promo__intro">
+                  <span>{t("From", "నుండి")}</span>
+                  <strong>₹500</strong>
+                  <small>{t("to", "వరకు")}</small>
+                  <strong>{t("₹500 Crore", "₹500 కోట్లు")}</strong>
+                </p>
+              </div>
+              <div className="oxl-promo__actions">
+                <div className="oxl-promo__action-row">
+                  <button type="button" className="oxl-promo__action" aria-label="Start lending or investing">
+                    {t("Start Lend / Invest", "లెండ్ / ఇన్వెస్ట్ ప్రారంభించండి")} <span aria-hidden="true">↗</span>
+                  </button>
+                  <button type="button" className="oxl-promo__info oxl-promo__info--invest" onClick={() => setLenderInvestorOpen(true)} aria-label="Explore lenders and investors">
+                    <span aria-hidden="true">i</span>
+                    <strong>{t("Explore Lenders & Investors", "లెండర్లు మరియు ఇన్వెస్టర్లను అన్వేషించండి")}</strong>
+                  </button>
+                </div>
+              </div>
+            </section>
           </div>
         </div>
       </aside>
@@ -112,6 +137,10 @@ export default function LoanPromotionCard() {
       <EcosystemModal
         isOpen={ecosystemOpen}
         onClose={closeEcosystem}
+      />
+      <LenderInvestorModal
+        isOpen={lenderInvestorOpen}
+        onClose={() => setLenderInvestorOpen(false)}
       />
     </>
   );

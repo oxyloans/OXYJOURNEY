@@ -137,6 +137,53 @@ body[data-language="te"] :is(.hl-card strong,.hl-card>span,.hl-quick button,.hl-
   0%,100%{background-position:0 0,0% 50%}
   50%{background-position:0 0,100% 50%}
 }
+
+/* Rotating prefill rail: keep long prompts in one clean visual row. */
+.hl-quick {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  overflow: hidden;
+  padding: 0 4px;
+}
+
+.hl-quick button {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 10px 14px;
+  box-shadow: 0 5px 14px rgba(80, 90, 160, .06);
+  animation: hlQuickReveal .38s cubic-bezier(.2,.8,.2,1) both;
+}
+
+.hl-quick button:nth-child(2) { animation-delay: 70ms; }
+.hl-quick button:nth-child(3) { animation-delay: 140ms; }
+.hl-quick button i { flex: 0 0 auto; }
+
+@keyframes hlQuickReveal {
+  from { opacity: 0; transform: translateY(7px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 720px) {
+  .hl-quick {
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .hl-quick::-webkit-scrollbar { display: none; }
+  .hl-quick button { flex: 0 0 min(82vw, 330px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hl-quick button { animation: none; }
+}
 @keyframes hlVoicePulse{50%{transform:scale(1.06);box-shadow:0 0 0 8px rgba(212,44,98,.06)}}
 
 @media(prefers-reduced-motion:reduce){
