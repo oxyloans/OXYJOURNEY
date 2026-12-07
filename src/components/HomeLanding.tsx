@@ -177,12 +177,11 @@ export default function HomeLanding({ onStart, onBusinessCard }: HomeLandingProp
               value={prompt}
               onChange={event => setPrompt(event.target.value)}
               onKeyDown={handleKeyDown}
-              rows={1}
+              rows={2}
               placeholder="Tell us what you need help with…"
               aria-label="Tell us what you need"
-              className="hl-textarea"
             />
-            {SpeechRecognitionCtor && <button type="button" className={`hl-voice${listening ? " is-listening" : ""}`} onClick={toggleVoiceInput} aria-pressed={listening} aria-label={listening ? t("Stop voice input", "వాయిస్ ఇన్‌పుట్ ఆపండి") : t("Start voice input", "వాయిస్ ఇన్‌పుట్ ప్రారంభించండి")} title={listening ? t("Stop recording", "రికార్డింగ్ ఆపండి") : t("Speak your message", "మీ సందేశాన్నi మாட்லாட்டின்")}>
+            {SpeechRecognitionCtor && <button type="button" className={`hl-voice${listening ? " is-listening" : ""}`} onClick={toggleVoiceInput} aria-pressed={listening} aria-label={listening ? t("Stop voice input", "వాయిస్ ఇన్‌పుట్ ఆపండి") : t("Start voice input", "వాయిస్ ఇన్‌పుట్ ప్రారంభించండి")} title={listening ? t("Stop recording", "రికార్డింగ్ ఆపండి") : t("Speak your message", "మీ సందేశాన్ని మాట్లాడండి")}>
               {listening
                 ? <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" /></svg>
                 : <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>}

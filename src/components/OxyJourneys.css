@@ -2860,19 +2860,39 @@ a.oxj-history-item * {
 }
 
 .oxj-sidebar .oxj-sidebar-head {
-  min-height: 58px;
-  padding: 0 14px 0 18px;
+  min-height: 78px;
+  padding: 8px 14px 8px 18px;
+  align-items: center;
   border: 0;
   background: transparent;
   backdrop-filter: none;
 }
 
-.oxj-sidebar .oxj-sidebar-head img {
+.oxj-sidebar-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.oxj-sidebar .oxj-sidebar-brand img {
   width: auto;
   max-width: 160px;
   height: 28px;
   object-fit: contain;
-  object-position: left center;
+  object-position: center;
+}
+
+.oxj-sidebar-tagline {
+  margin-top: 2px;
+  color: #64748b;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: .025em;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .oxj-sidebar .oxj-collapse-button {

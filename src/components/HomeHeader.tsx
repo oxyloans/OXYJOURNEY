@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState, type ReactNode } from "react";
+import { useLanguage } from "../i18n/LanguageContext";
 import { LOGO } from "../data/journeyData";
 import { getJourneyIdentity } from "../services/vibeCodeApi";
 const JourneyLoginModal = lazy(() => import("./JourneyLoginModal"));
@@ -18,6 +19,7 @@ type HomeHeaderProps = {
 
 /** Site header shared by the home page and the business card page. */
 export default function HomeHeader({ onAssistant, onHome, onLoginSuccess, rightSlot, navigation }: HomeHeaderProps) {
+  const { language } = useLanguage();
   const [loginOpen, setLoginOpen] = useState(false);
   const [identity, setIdentity] = useState(() => getJourneyIdentity());
   const accountName = (localStorage.getItem("userName") || "").trim() || "My account";
@@ -33,6 +35,7 @@ export default function HomeHeader({ onAssistant, onHome, onLoginSuccess, rightS
             onClick={onHome ? event => { event.preventDefault(); onHome(); } : undefined}
           >
             <img src={LOGO} width={340} height={63} decoding="async" alt="OXYJOURNEYS" />
+            {language === "en" && <span className="hl-brand-tagline">Every journey, one AI partner</span>}
           </a>
 
           <nav className="hl-nav" aria-label="Primary">

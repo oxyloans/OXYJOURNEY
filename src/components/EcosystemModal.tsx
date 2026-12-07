@@ -231,7 +231,7 @@ export default function EcosystemModal({ isOpen, onClose }: EcosystemModalProps)
                 <p className="eco-map__stage-intro">Each platform serves a specific borrowing requirement.</p>
                 <div className="eco-map__products">
                   {loanVerticals.map(({ name, label, copy, icon: Icon, tone }) => (
-                    <article className={`eco-map__product eco-map__product--${tone}`} key={name} tabIndex={0}><span><Icon size={19} /></span><div><small>{label}</small><strong>{name}</strong><p>{copy}</p></div></article>
+                    <a className={`eco-map__product eco-map__product--${tone}`} key={name} href="https://www.oxyjourneys.com/br-loan-application?utm=OxyJourneys"><span><Icon size={19} /></span><div><small>{label}</small><strong>{name}</strong><p>{copy}</p></div></a>
                   ))}
                 </div>
               </section>

@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useLanguage } from "../i18n/LanguageContext";
 import BusinessCardHistory from "./BusinessCardHistory";
 import {
   classificationLabel,
@@ -301,6 +302,7 @@ export default function JourneySidebar({
   loggedIn = false,
   onLogout,
 }: JourneySidebarProps) {
+  const { language } = useLanguage();
   const query = search.trim().toLowerCase();
   const controlsId = useId();
   const [draftStageId, setDraftStageId] = useState(stageId);
@@ -444,7 +446,10 @@ export default function JourneySidebar({
   return (
     <div className="oxj-sidebar">
       <div className="oxj-sidebar-head">
-        <img src={LOGO} width={340} height={63} decoding="async" alt="OXY Journeys" />
+        <div className="oxj-sidebar-brand">
+          <img src={LOGO} width={340} height={63} decoding="async" alt="OXY Journeys" />
+          {language === "en" && <span className="oxj-sidebar-tagline">Every journey, one AI partner</span>}
+        </div>
         <button
           type="button"
           className="oxj-collapse-button"

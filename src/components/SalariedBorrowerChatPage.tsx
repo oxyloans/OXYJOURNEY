@@ -13,10 +13,8 @@ const TV_RADHAKRISHNA_LOGO = new URL(
 
 const BASE_URL =
   typeof window !== "undefined" && window.location.hostname === "localhost"
-    ? "https://meta.oxyloans.com/api"
+    ? "http://localhost:9876/api"
     : API_BASE_URL;
-
-const BORROWER_PORTAL_URL = "https://oxyloans.com";
 
 // Limits enforced by the backend (BorrowerFlowService) — checked here first so the borrower gets an instant, clear message.
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -171,14 +169,12 @@ function getPlaceholderForStage(stage: string): string {
       return "e.g., Study abroad, Unsecured salary loan, Business...";
     case "LOGIN_MOBILE":
       return "Enter 10-digit mobile number (e.g., 9849257032)";
-    case "BORROWER_NAME":
-      return "Enter full name exactly as on PAN card";
     case "BORROWER_TYPE":
       return "e.g., Salaried, Student, Business owner...";
     case "OCCUPATION_DETAILS":
       return "Type your response about your work and income...";
     case "AWAITING_PAN":
-      return "Upload or attach PAN card photo/PDF...";
+      return "Upload PAN card photo/PDF — we read your name from it";
     case "AWAITING_AADHAAR":
       return "Upload or attach Aadhaar card photo/PDF...";
     case "AWAITING_INCOME_PROOF":
@@ -188,7 +184,7 @@ function getPlaceholderForStage(stage: string): string {
     case "OFFER_CONSENT":
       return "Type your confirmation or questions...";
     case "SUBMITTED":
-      return "Application submitted successfully";
+      return "Ask anything about your application...";
     case "LOAN_AMOUNT":
     default:
       return "e.g., I want 5 lakhs loan for study abroad";
@@ -241,13 +237,13 @@ const STAGES = [
     noteHi: "लॉगिन के लिए",
   },
   {
-    key: "BORROWER_NAME",
-    label: "Your Name",
-    note: "As on your PAN card",
-    labelTe: "మీ పేరు",
-    noteTe: "PAN కార్డ్ ప్రకారం",
-    labelHi: "आपका नाम",
-    noteHi: "PAN कार्ड के अनुसार",
+    key: "AWAITING_PAN",
+    label: "PAN Card",
+    note: "Your name is read from it",
+    labelTe: "PAN కార్డ్",
+    noteTe: "మీ పేరు దీని నుండి తీసుకుంటాం",
+    labelHi: "PAN कार्ड",
+    noteHi: "आपका नाम इसी से लिया जाता है",
   },
   {
     key: "BORROWER_TYPE",
@@ -266,15 +262,6 @@ const STAGES = [
     noteTe: "మీ పని వివరాలు",
     labelHi: "काम और आय",
     noteHi: "आपके काम की जानकारी",
-  },
-  {
-    key: "AWAITING_PAN",
-    label: "PAN Card",
-    note: "Identity proof",
-    labelTe: "PAN కార్డ్",
-    noteTe: "గుర్తింపు రుజువు",
-    labelHi: "PAN कार्ड",
-    noteHi: "पहचान प्रमाण",
   },
   {
     key: "AWAITING_AADHAAR",
@@ -305,21 +292,21 @@ const STAGES = [
   },
   {
     key: "OFFER_CONSENT",
-    label: "Risk Review & Offer",
-    note: "Review and accept",
-    labelTe: "రిస్క్ రివ్యూ & ఆఫర్",
-    noteTe: "సమీక్షించి అంగీకరించండి",
-    labelHi: "रिस्क रिव्यू और ऑफ़र",
-    noteHi: "देखें और स्वीकार करें",
+    label: "Review & Offer",
+    note: "Income, spending & offer",
+    labelTe: "సమీక్ష & ఆఫర్",
+    noteTe: "ఆదాయం, ఖర్చులు & ఆఫర్",
+    labelHi: "समीक्षा और ऑफ़र",
+    noteHi: "आय, खर्च और ऑफ़र",
   },
   {
     key: "SUBMITTED",
-    label: "Login & Complete",
-    note: "Check status on portal",
-    labelTe: "లాగిన్ & పూర్తి",
-    noteTe: "పోర్టల్‌లో స్థితి చూడండి",
-    labelHi: "लॉगिन और पूरा करें",
-    noteHi: "पोर्टल पर स्थिति देखें",
+    label: "Submitted",
+    note: "Sent to our lenders",
+    labelTe: "సమర్పించబడింది",
+    noteTe: "మా రుణదాతలకు పంపబడింది",
+    labelHi: "जमा हो गया",
+    noteHi: "हमारे लेंडर्स को भेजा गया",
   },
 ] as const;
 
@@ -339,7 +326,6 @@ const UI_TEXT: Record<
     disclaimer: string;
     loginTitle: string;
     loginBody: string;
-    loginButton: string;
     closedTitle: string;
     closedBody: string;
     newApplication: string;
@@ -373,8 +359,7 @@ const UI_TEXT: Record<
       "Responses may contain mistakes. Please verify important financial information.",
     loginTitle: "Application registered",
     loginBody:
-      "Log in or register on the OxyLoans borrower portal with your registered mobile number, complete your profile and upload all the required documents — it helps us serve you better.",
-    loginButton: "Login / Register on OxyLoans",
+      "Your application has been sent to our lending partners. Our team will contact you on your registered mobile number with the next steps.",
     closedTitle: "Application closed",
     closedBody:
       "This application isn't continuing. If you changed your mind, reply here — or start a new one anytime.",
@@ -416,8 +401,7 @@ const UI_TEXT: Record<
       "ప్రతిస్పందనలలో పొరపాట్లు ఉండవచ్చు. ముఖ్యమైన ఆర్థిక సమాచారాన్ని దయచేసి ధృవీకరించండి.",
     loginTitle: "దరఖాస్తు నమోదైంది",
     loginBody:
-      "మీ నమోదిత మొబైల్ నంబర్‌తో OxyLoans బారోవర్ పోర్టల్‌లో లాగిన్ అవ్వండి లేదా నమోదు చేసుకోండి, మీ ప్రొఫైల్ పూర్తి చేసి, అవసరమైన అన్ని పత్రాలను అప్‌లోడ్ చేయండి — ఇది మీకు మెరుగైన సేవ అందించడంలో మాకు సహాయపడుతుంది.",
-    loginButton: "OxyLoans లో లాగిన్ / నమోదు",
+      "మీ దరఖాస్తు మా రుణ భాగస్వాములకు పంపబడింది. తదుపరి దశల కోసం మా బృందం మీ నమోదిత మొబైల్ నంబర్‌కు సంప్రదిస్తుంది.",
     closedTitle: "దరఖాస్తు మూసివేయబడింది",
     closedBody:
       "ఈ దరఖాస్తు కొనసాగడం లేదు. మనసు మార్చుకుంటే ఇక్కడే సమాధానం ఇవ్వండి — లేదా కొత్త దరఖాస్తు ప్రారంభించండి.",
@@ -459,8 +443,7 @@ const UI_TEXT: Record<
       "उत्तरों में गलतियाँ हो सकती हैं। कृपया महत्वपूर्ण वित्तीय जानकारी की पुष्टि कर लें।",
     loginTitle: "आवेदन दर्ज हो गया",
     loginBody:
-      "अपने पंजीकृत मोबाइल नंबर से OxyLoans बॉरोअर पोर्टल पर लॉगिन करें या रजिस्टर करें, अपनी प्रोफ़ाइल पूरी करें और सभी आवश्यक दस्तावेज़ अपलोड करें — इससे हम आपकी बेहतर सेवा कर पाएँगे।",
-    loginButton: "OxyLoans पर लॉगिन / रजिस्टर",
+      "आपका आवेदन हमारे लेंडिंग पार्टनर्स को भेज दिया गया है। अगले चरणों के लिए हमारी टीम आपके पंजीकृत मोबाइल नंबर पर संपर्क करेगी।",
     closedTitle: "आवेदन बंद हो गया",
     closedBody:
       "यह आवेदन आगे नहीं बढ़ रहा है। मन बदला हो तो यहीं जवाब दें — या कभी भी नया आवेदन शुरू करें।",
@@ -494,6 +477,12 @@ const UI_TEXT: Record<
     maxFiles: (n) => `एक बार में अधिकतम ${n} फ़ाइलें जोड़ सकते हैं।`,
   },
 };
+
+// The backend no longer has a name step (the name is read from the PAN card); old chats saved on it continue at the PAN step.
+function normalizeStage(stage: string | null | undefined): string {
+  if (!stage) return "LOAN_AMOUNT";
+  return stage === "BORROWER_NAME" ? "AWAITING_PAN" : stage;
+}
 
 function stageIndex(stage: string): number {
   const i = STAGES.findIndex((s) => s.key === stage);
@@ -632,7 +621,7 @@ export default function SalariedBorrowerChatPage() {
   const [sessionId, setSessionId] = useState<string | null>(
     saved?.sessionId ?? null,
   );
-  const [stage, setStage] = useState<string>(saved?.stage ?? "LOAN_AMOUNT");
+  const [stage, setStage] = useState<string>(normalizeStage(saved?.stage));
   const [language, setLanguage] = useState<Language>(() => {
     try {
       const v = window.localStorage.getItem(LANGUAGE_KEY);
@@ -647,7 +636,7 @@ export default function SalariedBorrowerChatPage() {
     () => saved?.suggestedReplies ?? [],
   );
   const [inputPlaceholder, setInputPlaceholder] = useState<string>(() =>
-    getPlaceholderForStage(saved?.stage ?? "LOAN_AMOUNT"),
+    getPlaceholderForStage(normalizeStage(saved?.stage)),
   );
 
   // Initial welcome message customized with current brand name
@@ -675,7 +664,7 @@ export default function SalariedBorrowerChatPage() {
   const [fileError, setFileError] = useState<string | null>(null);
   // Every stage the application has been in. The payslip step is "skipped" if the application moved past it without ever
   // stopping there (non-salaried borrowers, or documents the backend already had) — this stays correct even when the
-  // backend jumps several steps at once or goes back a step (e.g. after the borrower corrects their name).
+  // backend jumps several steps at once or goes back a step (e.g. after a document shows a different name than the PAN card).
   const visitedRef = useRef<Set<string>>(
     new Set(saved?.visited ?? ["LOAN_AMOUNT"]),
   );
@@ -888,7 +877,7 @@ export default function SalariedBorrowerChatPage() {
           if (data.bfInputPlaceholder) {
             setInputPlaceholder(data.bfInputPlaceholder);
           } else {
-            setInputPlaceholder(getPlaceholderForStage(data.bfStage));
+            setInputPlaceholder(getPlaceholderForStage(normalizeStage(data.bfStage)));
           }
           return data.bfSessionId;
         })
@@ -900,7 +889,8 @@ export default function SalariedBorrowerChatPage() {
     return startPromiseRef.current;
   };
 
-  const updateStage = (next: string) => {
+  const updateStage = (nextStage: string) => {
+    const next = normalizeStage(nextStage);
     visitedRef.current.add(next);
     setStage(next);
   };
@@ -1081,7 +1071,7 @@ export default function SalariedBorrowerChatPage() {
       if (data.bfInputPlaceholder) {
         setInputPlaceholder(data.bfInputPlaceholder);
       } else {
-        setInputPlaceholder(getPlaceholderForStage(data.bfStage));
+        setInputPlaceholder(getPlaceholderForStage(normalizeStage(data.bfStage)));
       }
     } catch (err) {
       const errMsg =
@@ -1098,7 +1088,7 @@ export default function SalariedBorrowerChatPage() {
   };
 
   const handlePillClick = (pill: string) => {
-    if (sending || uploading || isSubmitted) return;
+    if (sending || uploading) return; // chips stay usable after submission — the borrower can keep asking questions
     setInputValue(pill);
     if (textareaRef.current) {
       textareaRef.current.focus();
@@ -2081,17 +2071,6 @@ export default function SalariedBorrowerChatPage() {
           </div>
 
           <div className="flex items-center gap-2">
-            {isSubmitted && (
-              <a
-                href={BORROWER_PORTAL_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hidden sm:inline-flex px-3 py-1 rounded-lg text-[12px] font-semibold text-white"
-                style={{ background: "#a9824f" }}
-              >
-                {ui.loginButton}
-              </a>
-            )}
             <button
               type="button"
               onClick={() => {
@@ -2225,7 +2204,7 @@ export default function SalariedBorrowerChatPage() {
             </div>
           )}
 
-          {/* Final step: login to borrower portal */}
+          {/* Final step: application registered — our team contacts the borrower */}
           {isSubmitted && !sending && !uploading && (
             <div className="w-full max-w-[700px] mx-auto mb-5 px-4 md:px-7">
               <div
@@ -2243,15 +2222,6 @@ export default function SalariedBorrowerChatPage() {
                     {ui.loginBody}
                   </div>
                 </div>
-                <a
-                  href={BORROWER_PORTAL_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="shrink-0 text-center px-4 py-2 rounded-lg text-[13px] font-semibold"
-                  style={{ background: "#a9824f", color: "#ffffff" }}
-                >
-                  {ui.loginButton}
-                </a>
               </div>
             </div>
           )}

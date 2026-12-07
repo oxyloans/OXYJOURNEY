@@ -120,9 +120,9 @@ export default function LoanPromotionCard() {
               </div>
               <div className="oxl-promo__actions">
                 <div className="oxl-promo__action-row">
-                  <button type="button" className="oxl-promo__action" aria-label="Start lending or investing">
+                  <a href="https://www.user.oxyloans.com/register" target="_blank" rel="noopener noreferrer" className="oxl-promo__action" aria-label="Start lending or investing (opens in a new tab)">
                     {t("Start Lend / Invest", "లెండ్ / ఇన్వెస్ట్ ప్రారంభించండి")} <span aria-hidden="true">↗</span>
-                  </button>
+                  </a>
                   <button type="button" className="oxl-promo__info oxl-promo__info--invest" onClick={() => setLenderInvestorOpen(true)} aria-label="Explore lenders and investors">
                     <span aria-hidden="true">i</span>
                     <strong>{t("Explore Lenders & Investors", "లెండర్లు మరియు ఇన్వెస్టర్లను అన్వేషించండి")}</strong>

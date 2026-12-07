@@ -27,9 +27,9 @@ html:has(.hl-page){scroll-behavior:smooth}
 /* Header */
 .hl-header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border-bottom:1px solid #edf0f6}
 .hl-header-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px}
-.hl-brand{display:flex;flex-direction:column;gap:3px;text-decoration:none;min-width:0}
-.hl-brand img{height:30px;width:auto;max-width:170px;object-fit:contain;object-position:left}
-.hl-brand-tagline{color:#7a8296;font-size:11.5px;font-weight:600;letter-spacing:.02em}
+.hl-brand{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;min-width:0}
+.hl-brand img{height:30px;width:auto;max-width:170px;object-fit:contain;object-position:center}
+.hl-brand-tagline{color:#7a8296;font-size:11.5px;font-weight:600;letter-spacing:.02em;text-align:center;white-space:nowrap}
 .hl-nav{display:flex;align-items:center;gap:10px}
 .hl-assistant{position:relative;display:inline-flex;height:42px;align-items:center;gap:8px;padding:0 17px;overflow:hidden;border:1px solid #d9caf2;border-radius:999px;background:#f5efff;color:#7244b0;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;isolation:isolate;box-shadow:inset 0 1px 0 rgba(255,255,255,.9);transition:border-color .42s cubic-bezier(.2,.8,.2,1),box-shadow .42s cubic-bezier(.2,.8,.2,1),color .32s ease,transform .32s ease}
 .hl-assistant::before{position:absolute;z-index:-1;top:50%;left:26px;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#7251ce,#5634ba);content:"";transform:translate(-50%,-50%) scale(0);transition:transform .52s cubic-bezier(.16,1,.3,1)}
@@ -125,7 +125,6 @@ body[data-language="te"] :is(.hl-card strong,.hl-card>span,.hl-quick button,.hl-
 
 /* ---------- Phone polish ---------- */
 @media (max-width:640px){
-  .hl-brand-tagline{display:none}
   .hl-assistant{min-height:40px;padding:0 12px;font-size:13px}
   .hl-main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
   .hl-hero h1{font-size:clamp(26px,8vw,34px)}

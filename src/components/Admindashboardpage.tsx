@@ -446,7 +446,7 @@ export default function AdminDashboardPage() {
                       )}
                       {selectedSession?.bfUtm && (
                         <span className="text-indigo-800 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-md font-semibold flex items-center gap-1">
-                          🌐 Source / UTM: <strong>{selectedSession.bfUtm}</strong>
+                          🌐 Source / c: <strong>{selectedSession.bfUtm}</strong>
                         </span>
                       )}
                       {selectedSession?.bfBorrowerType && (
