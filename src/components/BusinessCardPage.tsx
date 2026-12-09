@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type DragEvent } from "react";
 import HomeHeader from "./HomeHeader";
+import { useLanguage } from "../i18n/LanguageContext";
 import PageNavigation from "./PageNavigation";
 import ChatWindowLink from "./ChatWindowLink";
 import { userChatUrl } from "../services/connectionChat";
@@ -108,6 +109,7 @@ function ProcessingPanel({ step }: { step: number }) {
 
 
 export default function BusinessCardPage({ onBack, onAssistant }: BusinessCardPageProps) {
+  const { isTelugu } = useLanguage();
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -488,7 +490,7 @@ export default function BusinessCardPage({ onBack, onAssistant }: BusinessCardPa
                 <p>People selected for your profile.<br/>You choose whom to connect with.</p>
               </div>
             </div>
-            <p className="bcp-equation-next">Select <strong>Connect</strong> to chat. Revisit matches in <strong>History</strong>.</p>
+            <p className="bcp-equation-next">{isTelugu ? <>చాట్ చేయడానికి <strong>కనెక్ట్ అవ్వండి</strong> నొక్కండి. గత మ్యాచెస్‌ను <strong>చరిత్ర</strong>లో చూడండి.</> : <>Select <strong>Connect</strong> to chat. Revisit matches in <strong>History</strong>.</>}</p>
             <p className="bcp-how-note">Up to 5 matches, subject to availability.</p>
           </section>
         )}

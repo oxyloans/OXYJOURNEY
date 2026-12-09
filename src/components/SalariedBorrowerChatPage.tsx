@@ -4,6 +4,7 @@ import { LOGO as OXYJOURNEYS_LOGO } from "../data/journeyData";
 import BorrowerLoginModal from "./BorrowerLoginModal";
 import MessageMarkdown from "./MessageMarkdown";
 import { useResizableSidebar } from "../hooks/useResizableSidebar";
+import { translateUiText, useLanguage } from "../i18n/LanguageContext";
 
 const ASK_OXY_LOGO = new URL("../assets/askoxy-logo.png", import.meta.url).href;
 const TV_RADHAKRISHNA_LOGO = new URL(
@@ -608,6 +609,7 @@ function FilePreviewThumbnail({ file }: { file: File }) {
 }
 
 export default function SalariedBorrowerChatPage() {
+  const { language: appLanguage, setLanguage: setAppLanguage } = useLanguage();
   const utm = getUtmParam();
   const brandName = resolveBrandName(utm);
   const brandLogo = resolveBrandLogo(utm);
@@ -622,14 +624,11 @@ export default function SalariedBorrowerChatPage() {
     saved?.sessionId ?? null,
   );
   const [stage, setStage] = useState<string>(normalizeStage(saved?.stage));
-  const [language, setLanguage] = useState<Language>(() => {
-    try {
-      const v = window.localStorage.getItem(LANGUAGE_KEY);
-      return v === "TE" || v === "HI" ? v : "EN";
-    } catch {
-      return "EN";
-    }
-  });
+  const [language, setLanguage] = useState<Language>("TE");
+  useEffect(() => {
+    const target = language === "TE" ? "te" : "en";
+    if (appLanguage !== target) setAppLanguage(target);
+  }, [language, appLanguage, setAppLanguage]);
   const languageRef = useRef<Language>(language);
 
   const [suggestedReplies, setSuggestedReplies] = useState<string[]>(
@@ -2372,7 +2371,7 @@ export default function SalariedBorrowerChatPage() {
                 placeholder={
                   isClosed
                     ? ui.closedPlaceholder
-                    : inputPlaceholder || ui.placeholder
+                    : language === "TE" ? (translateUiText(inputPlaceholder) === inputPlaceholder ? ui.placeholder : translateUiText(inputPlaceholder)) : inputPlaceholder || ui.placeholder
                 }
                 value={inputValue}
                 onChange={(e) => {

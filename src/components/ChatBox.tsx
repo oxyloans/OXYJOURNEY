@@ -362,6 +362,8 @@ export default function ChatBox({
   resumeMessage,
 }: ChatBoxProps) {
   const { isTelugu, t } = useLanguage();
+  const translatedPlaceholder = translateUiText(inputPlaceholder);
+  const visiblePlaceholder = isTelugu ? (translatedPlaceholder === inputPlaceholder ? "ఈ జర్నీ గురించి అడగండి…" : translatedPlaceholder) : inputPlaceholder;
   const cleanInitialConversations = useMemo(
     () =>
       initialConversations.map((c) => ({
@@ -745,8 +747,8 @@ export default function ChatBox({
   }, [headerTitle]);
 
   const fullWelcomeText = useMemo(() => {
-    return t(`Welcome to ${targetJourneyName}`, `${translateUiText(targetJourneyName)}కు స్వాగతం`);
-  }, [targetJourneyName, t]);
+    return isTelugu ? translateUiText(`Welcome to ${targetJourneyName}`) : `Welcome to ${targetJourneyName}`;
+  }, [targetJourneyName, isTelugu]);
 
   return (
     <section
@@ -1011,7 +1013,7 @@ export default function ChatBox({
               maxLength={4000}
               value={input}
               disabled={isBusy}
-              placeholder={inputPlaceholder}
+              placeholder={visiblePlaceholder}
               onChange={(event) => setInput(event.target.value)}
               onKeyDown={handleKeyDown}
             />

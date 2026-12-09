@@ -56,10 +56,9 @@ html:has(.hl-page){scroll-behavior:smooth}
 .hl-hero h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.12;letter-spacing:-.025em;font-weight:800;color:#141a2b}
 .hl-sub{max-width:620px;margin:14px auto 0;color:#6b7387;font-size:16px;line-height:1.65}
 
-.hl-prompt{position:relative;display:flex;align-items:flex-end;gap:10px;max-width:760px;margin:30px auto 0;padding:14px 14px 14px 18px;border:3px solid transparent;border-radius:24px;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(115deg,#31d8c1,#5c3fe0,#bd73f2,#28dfc5,#6848e2) border-box;background-size:100% 100%,300% 300%;box-shadow:0 0 0 2px rgba(104,83,214,.06),0 10px 32px rgba(66,53,153,.13);text-align:left;animation:hlPromptGradientStroke 4.5s ease-in-out infinite;transition:box-shadow .2s}
+.hl-prompt{position:relative;display:flex;align-items:center;gap:10px;max-width:760px;margin:30px auto 0;padding:14px 14px 14px 18px;border:3px solid transparent;border-radius:24px;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(115deg,#31d8c1,#5c3fe0,#bd73f2,#28dfc5,#6848e2) border-box;background-size:100% 100%,300% 300%;box-shadow:0 0 0 2px rgba(104,83,214,.06),0 10px 32px rgba(66,53,153,.13);text-align:left;animation:hlPromptGradientStroke 4.5s ease-in-out infinite;transition:box-shadow .2s}
 .hl-prompt:focus-within{border-color:transparent;box-shadow:0 0 0 5px rgba(103,85,211,.14),0 0 24px rgba(69,210,195,.15),0 20px 50px rgba(57,50,126,.18)}
-.hl-prompt-icon{flex:0 0 auto;align-self:flex-start;padding-top:8px;color:#7c3aed}
-.hl-prompt textarea{flex:1;min-height:52px;max-height:180px;resize:none;border:0;outline:0;background:transparent;color:#1b2233;font:inherit;font-size:16px;line-height:1.55;padding:6px 0}
+.hl-prompt textarea{flex:1;min-width:0;min-height:42px;max-height:180px;resize:none;border:0;outline:0;background:transparent;color:#1b2233;font:inherit;font-size:16px;line-height:1.55;padding:6px 0}
 .hl-prompt textarea::placeholder{color:#8a93a6}
 
 /* Telugu needs more ascent/descent space than the Latin display face. */

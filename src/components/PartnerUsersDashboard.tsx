@@ -9,6 +9,7 @@ import {
   type DirectChatMessage,
 } from "../services/vibeCodeApi";
 import { LOGO } from "../data/journeyData";
+import { useLanguage } from "../i18n/LanguageContext";
 import "./PartnerUsersDashboard.css";
 
 function formatDate(raw: string | null): string {
@@ -163,6 +164,7 @@ function ChatPanel({ sessionId, userName }: ChatPanelProps) {
 }
 
 export default function PartnerUsersDashboard() {
+  const { t } = useLanguage();
   // ?mobile= is the primary identifier (sent in WhatsApp link, always populated).
   // ?id= is kept as fallback for older links that used personId.
   const params = new URLSearchParams(window.location.search);
@@ -226,7 +228,7 @@ export default function PartnerUsersDashboard() {
       <main className="pud-layout">
         <aside className="pud-sidebar">
           <div className="pud-sidebar-heading">
-            <h2>Users ({filtered.length})</h2>
+            <h2>{t("Users", "వినియోగదారులు")} ({filtered.length})</h2>
           </div>
 
           <div className="pud-search">
