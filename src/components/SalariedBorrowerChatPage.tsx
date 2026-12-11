@@ -624,7 +624,7 @@ export default function SalariedBorrowerChatPage() {
     saved?.sessionId ?? null,
   );
   const [stage, setStage] = useState<string>(normalizeStage(saved?.stage));
-  const [language, setLanguage] = useState<Language>("TE");
+  const [language, setLanguage] = useState<Language>(() => appLanguage === "en" ? "EN" : "TE");
   useEffect(() => {
     const target = language === "TE" ? "te" : "en";
     if (appLanguage !== target) setAppLanguage(target);

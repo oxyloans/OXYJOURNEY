@@ -256,7 +256,9 @@ export default function HomeLanding({ onStart, onBusinessCard }: HomeLandingProp
       </main>
 
       <FloatingTollFreeHelpline />
-
+      <footer className="hl-footer hl-privacy-footer">
+        <p>© OXYJOURNEYS · <a href="/privacy-policy">Privacy policy</a></p>
+      </footer>
     </div>
   );
 }
