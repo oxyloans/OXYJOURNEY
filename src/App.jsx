@@ -4,6 +4,7 @@ import HomeLanding from "./components/HomeLanding";
 import { LanguageProvider, LegacyUiTranslator } from "./i18n/LanguageContext";
 const BusinessCardPage = lazy(() => import("./components/BusinessCardPage"));
 const PrivacyPolicy = lazy(() => import("./components/PrivacyPolicy"));
+const DeleteAccountRequest = lazy(() => import("./components/DeleteAccountRequest"));
 const SessionChatPage = lazy(() => import("./components/SessionChatPage"));
 
 const PartnerChatsDashboard = lazy(() => import("./components/PartnerChatsDashboard"));
@@ -23,6 +24,7 @@ function AppRoutes() {
   const [chatStart, setChatStart] = useState(null);
   usePathListener(setPath);
 
+  if (/^\/(?:oxy-journey\/)?delete-account\/?$/.test(path)) return <DeleteAccountRequest />;
   if (/^\/(?:oxy-journey\/)?privacy-policy\/?$/.test(path)) return <PrivacyPolicy />;
 
   // Home page -> chat. A new intent (profession, typed request or life stage) begins a fresh

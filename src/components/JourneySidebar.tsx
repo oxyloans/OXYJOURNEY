@@ -225,6 +225,12 @@ function Rail({
             </div>
 
             <div className="oxj-popover-divider" />
+            <a className="oxj-popover-btn oxj-popover-delete" href="/delete-account" role="menuitem">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 6h18M8 6V4h8v2m3 0-.9 14H5.9L5 6m5 4v6m4-6v6" />
+              </svg>
+              <span>Delete account</span>
+            </a>
 
             {isLoggedIn && onLogout ? (
               <button
@@ -874,6 +880,12 @@ export default function JourneySidebar({
               </div>
 
               <div className="oxj-popover-divider" />
+            <a className="oxj-popover-btn oxj-popover-delete" href="/delete-account" role="menuitem">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 6h18M8 6V4h8v2m3 0-.9 14H5.9L5 6m5 4v6m4-6v6" />
+              </svg>
+              <span>Delete account</span>
+            </a>
 
               {isUserLoggedIn && onLogout ? (
                 <button
