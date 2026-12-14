@@ -3634,3 +3634,6 @@ body[data-language="te"] .oxj-sidebar :is(.oxj-mode-tabs button,.oxj-history-mai
   .oxj-app.is-sidebar-resizing .oxj-workspace { transition: none !important; }
 }
 
+
+.oxj-popover-delete{color:#b42336;background:#fff7f7;border-color:#ffe0e3;text-decoration:none}
+.oxj-popover-delete:hover{color:#991b2b;background:#fff0f1;border-color:#fecdd3}

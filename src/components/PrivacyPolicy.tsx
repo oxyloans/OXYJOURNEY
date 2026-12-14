@@ -4,11 +4,9 @@ import { LanguageToggle, useLanguage } from "../i18n/LanguageContext";
 import "./PrivacyPolicy.css";
 
 const email = "support@askoxy.ai";
-const updatedOn = "December 11, 2026";
 const copy = {
   en: {
-    back: "Back to OXYJOURNEYS", eyebrow: "Your information and choices", title: "Privacy Policy",
-    updated: "Last updated", notice: "This policy covers OXYJOURNEYS life-stage, profession, platform, AI guidance, account, business-card, student, and shared-chat journeys. You can read it without signing in.",
+    back: "Back to OXYJOURNEYS", eyebrow: "Your information and choices", title: "Privacy Policy", notice: "This policy covers OXYJOURNEYS life-stage, profession, platform, AI guidance, account, business-card, student, and shared-chat journeys. You can read it without signing in.",
     sections: [
       ["1. Who this policy covers", ["“OXYJOURNEYS,” “we,” and “our” refer to the OXYJOURNEYS service and the team operating it. Some journeys may connect you with a separate OXY service or an independent partner; their privacy notices may also apply."]],
       ["2. Information you provide", ["Journey prompts, messages, journey selections, and language preference; mobile or WhatsApp number, country code, OTP verification details, and account identifiers when you sign in; business-card images or PDFs and details extracted from them; student details such as name, email, role, and responsibilities; and messages in shared chats.", "Share only what is needed. Do not include passwords, payment-card details, government ID numbers, or another person’s sensitive information unless specifically requested and you are authorized to provide it."]],
@@ -65,7 +63,6 @@ export default function PrivacyPolicy() {
           <span className="privacy-icon"><ShieldCheck size={22} aria-hidden="true" /></span>
           <p className="privacy-eyebrow">{content.eyebrow}</p>
           <h1>{content.title}</h1>
-          <p className="privacy-updated">{content.updated}: {updatedOn}</p>
         </div>
         <div className="privacy-notice">{content.notice}</div>
         <article className="privacy-content">
