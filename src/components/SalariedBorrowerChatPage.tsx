@@ -699,8 +699,8 @@ export default function SalariedBorrowerChatPage() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const borrowerSidebar = useResizableSidebar({
     storageKey: `oxyBorrowerSidebarWidth:${normalizedUtm || "oxyjourneys"}`,
-    initialWidth: isTvRadhakrishnaBrand ? 310 : 280,
-    minWidth: isTvRadhakrishnaBrand ? 260 : 240,
+    initialWidth: isTvRadhakrishnaBrand ? 310 : 320,
+    minWidth: isTvRadhakrishnaBrand ? 260 : 270,
     maxWidth: 420,
   });
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState<boolean>(false);
@@ -1207,9 +1207,9 @@ export default function SalariedBorrowerChatPage() {
           width: 280px !important;
           padding: 10px 14px 14px !important;
           border-right-color: #e8ecf3 !important;
-          box-shadow: 1px 0 10px rgba(15, 23, 42, .035) !important;
+          box-shadow: 8px 0 30px rgba(31, 41, 85, .055) !important;
           border-radius: 0 !important;
-          background: #ffffff !important;
+          background: radial-gradient(ellipse at 0% 0%, rgba(99,102,241,.12), transparent 35%), radial-gradient(ellipse at 100% 54%, rgba(14,165,233,.06), transparent 30%), linear-gradient(180deg,#ffffff 0%,#f9faff 100%) !important;
         }
         .bf-borrower-app #borrower-sidebar.bf-sidebar-collapsed { width: 58px !important; padding: 10px 6px !important; }
         .bf-borrower-app #borrower-sidebar:not(.bf-sidebar-collapsed) { width: var(--bf-sidebar-width, 280px) !important; padding: 10px 14px 14px !important; }
@@ -1222,6 +1222,8 @@ export default function SalariedBorrowerChatPage() {
           min-width: 0;
           overflow: visible;
         }
+        .bf-borrower-app #borrower-sidebar .bf-sidebar-brand-header { min-height: 48px; margin: 0 -2px 2px; padding: 0 2px 10px !important; border-bottom: 1px solid rgba(224,228,242,.9); }
+        .bf-borrower-app #borrower-sidebar .bf-brand-slot img { filter: drop-shadow(0 3px 8px rgba(53,75,145,.08)); }
         .bf-borrower-app.is-tv-radhakrishna #borrower-sidebar img.bf-brand-logo--tv {
           width: min(100%, 225px) !important;
           height: auto !important;
@@ -1234,9 +1236,9 @@ export default function SalariedBorrowerChatPage() {
           height: auto !important;
           max-width: none !important;
         }
-        .bf-borrower-app .bf-sidebar-search-input { height: 42px !important; padding-left: 40px !important; border: 1px solid transparent !important; border-radius: 999px !important; background: #f3f5fa !important; color: #1e293b !important; font-family: "Manrope", "Inter", sans-serif !important; font-size: 13px !important; font-weight: 550 !important; }
-        .bf-borrower-app .bf-sidebar-search-input:focus { border-color: #c3c8fa !important; background: #ffffff !important; box-shadow: 0 0 0 4px rgba(79,70,229,.10) !important; }
-        .bf-borrower-app .bf-sidebar-tabs { gap: 8px !important; margin: 10px 0 8px !important; }
+        .bf-borrower-app .bf-sidebar-search-input { height: 44px !important; padding-left: 40px !important; border: 1px solid transparent !important; border-radius: 999px !important; background: linear-gradient(#f5f6fb,#f5f6fb) padding-box, linear-gradient(105deg,#c4b5fd,#bfdbfe,#99f6e4) border-box !important; color: #1e293b !important; font-family: "Manrope", "Inter", sans-serif !important; font-size: 13px !important; font-weight: 550 !important; box-shadow: 0 4px 12px rgba(52,64,128,.045) !important; transition: box-shadow .2s ease, background .2s ease !important; }
+        .bf-borrower-app .bf-sidebar-search-input:focus { border-color: transparent !important; background: linear-gradient(#ffffff,#ffffff) padding-box, linear-gradient(105deg,#4f46e5,#a855f7,#14b8a6) border-box !important; box-shadow: 0 0 0 4px rgba(79,70,229,.10),0 8px 20px rgba(79,70,229,.08) !important; }
+        .bf-borrower-app .bf-sidebar-tabs { gap: 8px !important; margin: 12px 0 10px !important; padding: 4px; border: 1px solid rgba(224,228,242,.9); border-radius: 18px; background: rgba(255,255,255,.7); box-shadow: inset 0 1px 0 rgba(255,255,255,.9); }
         .bf-borrower-app .bf-sidebar-tab { min-height: 48px !important; border: 0 !important; border-radius: 999px !important; background: #f3f5fa !important; color: #1e293b !important; font-family: "Manrope", "Inter", sans-serif !important; font-size: 13px !important; font-weight: 700 !important; box-shadow: none !important; }
         .bf-borrower-app .bf-sidebar-tab:hover { background: #e8ecf6 !important; }
         .bf-borrower-app .bf-sidebar-tab.bg-\[\#4338ca\] { background: linear-gradient(135deg,#4f46e5,#5b45e0) !important; color: #ffffff !important; box-shadow: 0 8px 18px -8px rgba(67,56,202,.55) !important; }
@@ -1374,10 +1376,10 @@ export default function SalariedBorrowerChatPage() {
         .bf-borrower-app .bf-welcome-kicker { display: flex; align-items: center; gap: 7px; margin: 0 0 10px; color: #6b55c8; font-size: 10px; font-weight: 800; letter-spacing: .12em; line-height: 1.2; text-transform: uppercase; }
         .bf-borrower-app .bf-welcome-kicker::before { content: ""; width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: linear-gradient(135deg,#7454df,#45bdb2); box-shadow: 0 0 0 4px rgba(116,84,223,.10); }
         .bf-borrower-app .bf-assistant-message.has-tools .bf-assistant-content > p:first-child { font-size: 16px; line-height: 1.72; }
-        .bf-borrower-app .bf-loan-product-list { gap: 3px !important; padding: 6px !important; border: 1px solid #edf0f6; border-radius: 16px; background: rgba(255,255,255,.72); }
-        .bf-borrower-app .bf-loan-product { min-height: 54px; padding: 9px 10px !important; border-radius: 12px !important; border: 1px solid transparent !important; }
-        .bf-borrower-app .bf-loan-product:not(.is-selected):hover { background: #f8f9fc !important; border-color: #edf0f6 !important; }
-        .bf-borrower-app .bf-loan-product.is-selected { border-color: #c8d2ff !important; background: linear-gradient(135deg,#eef1ff,#f7f8ff) !important; box-shadow: 0 5px 16px rgba(79,70,229,.11), inset 3px 0 0 #5b55e8 !important; }
+        .bf-borrower-app .bf-loan-product-list { gap: 5px !important; padding: 8px !important; border: 1px solid rgba(224,228,242,.9); border-radius: 19px; background: linear-gradient(145deg,rgba(255,255,255,.94),rgba(248,249,255,.86)); box-shadow: 0 8px 26px rgba(43,54,105,.045),inset 0 1px 0 #fff; }
+        .bf-borrower-app .bf-loan-product { min-height: 60px; padding: 10px 11px !important; border-radius: 14px !important; border: 1px solid transparent !important; transition: transform .18s ease,background .18s ease,box-shadow .18s ease !important; }
+        .bf-borrower-app .bf-loan-product:not(.is-selected):hover { transform: translateY(-1px); background: #ffffff !important; border-color: #e8e8f5 !important; box-shadow: 0 5px 14px rgba(43,54,105,.06) !important; }
+        .bf-borrower-app .bf-loan-product.is-selected { border-color: transparent !important; background: linear-gradient(110deg,#f5f3ff,#f0f7ff 60%,#f0fdfa) padding-box,linear-gradient(110deg,#675cf3,#9b59e8,#55b8ce) border-box !important; box-shadow: 0 7px 18px rgba(79,70,229,.12),inset 3px 0 0 #6658ec !important; }
         .bf-borrower-app .bf-loan-product .text-\[13px\] { font-size: 14px !important; font-weight: 650 !important; line-height: 1.25 !important; }
         .bf-borrower-app .bf-loan-product .text-\[11px\] { margin-top: 2px; color: #8a93a6 !important; font-size: 9px !important; line-height: 1.2 !important; }
         .bf-borrower-app .bf-loan-product-subtitle { display: block; max-width: 150px; margin-top: 2px; overflow: hidden; color: #8a93a6 !important; font-size: 8.5px !important; font-weight: 500 !important; line-height: 1.2 !important; text-overflow: ellipsis; white-space: nowrap; }
@@ -1415,12 +1417,13 @@ export default function SalariedBorrowerChatPage() {
         .bf-borrower-app .bf-composer {
           min-height: 56px;
           padding: 8px 8px 8px 16px !important;
-          border: 1px solid #d9d6ef !important;
+          border: 1.5px solid transparent !important;
           border-radius: 24px !important;
-          background: #ffffff !important;
-          box-shadow: 0 2px 6px rgba(15,23,42,.04), 0 12px 32px rgba(15,23,42,.06) !important;
+          background: linear-gradient(#ffffff,#ffffff) padding-box,linear-gradient(105deg,#4f46e5 0%,#8b5cf6 26%,#d946ef 48%,#ec4899 66%,#14b8a6 84%,#4f7eea 100%) border-box !important;
+          box-shadow: 0 8px 28px rgba(67,56,202,.09),0 2px 6px rgba(15,23,42,.04),inset 0 1px 0 #fff !important;
+          transition: box-shadow .22s ease,transform .22s ease !important;
         }
-        .bf-borrower-app .bf-composer:focus-within { border-color: #a78bfa !important; box-shadow: 0 0 0 4px rgba(139,92,246,.10), 0 12px 32px rgba(15,23,42,.08) !important; }
+        .bf-borrower-app .bf-composer:focus-within { border-color: transparent !important; background: linear-gradient(#ffffff,#ffffff) padding-box,linear-gradient(105deg,#4338ca 0%,#7c3aed 25%,#db2777 50%,#0891b2 75%,#2563eb 100%) border-box !important; box-shadow: 0 0 0 4px rgba(139,92,246,.12),0 14px 34px rgba(79,70,229,.14),inset 0 1px 0 #fff !important; transform: translateY(-1px); }
         .bf-borrower-app .bf-composer textarea { min-height: 42px; padding: 9px 4px !important; color: #202123 !important; font-size: 15px !important; }
         .bf-borrower-app .bf-composer textarea::placeholder { color: #8993a7 !important; }
         .bf-borrower-app .bf-composer > button { border-radius: 12px !important; }
@@ -1461,6 +1464,7 @@ export default function SalariedBorrowerChatPage() {
           font-weight: 700 !important;
         }
         .bf-borrower-app .bf-back-home:hover { background: #f3f0ff !important; border-color: #c9c0f5 !important; color: #5b21b6 !important; }
+        .bf-borrower-app .bf-lending-architecture { overflow: hidden; border: 1px solid transparent !important; border-radius: 17px !important; background: linear-gradient(145deg,rgba(255,255,255,.96),rgba(244,247,255,.94)) padding-box,linear-gradient(115deg,rgba(99,102,241,.52),rgba(56,189,248,.36),rgba(167,139,250,.48)) border-box !important; box-shadow: 0 8px 22px rgba(44,58,120,.07),inset 0 1px 0 #fff !important; }
         .bf-borrower-app .bf-header-ai { display: grid; flex: 0 0 40px; width: 40px; height: 40px; place-items: center; border: 1px solid #cfc4ff; border-radius: 14px; background: linear-gradient(145deg,#f2edff,#eaf2ff); color: #7156cc; box-shadow: 0 6px 16px rgba(82,66,189,.10), inset 0 1px 0 #fff; }
         .bf-borrower-app .bf-header-ai svg { width: 20px; height: 20px; }
         .bf-borrower-app .bf-header-copy { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
@@ -1630,7 +1634,7 @@ export default function SalariedBorrowerChatPage() {
         ) : (
           <div className="flex flex-col gap-2.5 min-h-0 flex-1 overflow-hidden">
             {/* Brand Header & Collapse Icon */}
-            <div className="flex items-center justify-between pb-2 shrink-0">
+            <div className="bf-sidebar-brand-header flex items-center justify-between pb-2 shrink-0">
               <div className="bf-brand-slot flex min-w-0 items-center gap-1.5">
                 {brandLogo ? (
                   <img
@@ -1974,7 +1978,7 @@ export default function SalariedBorrowerChatPage() {
         {/* Dual Lending Architecture: Clean & Refined */}
         {!sidebarCollapsed && (
           <div className="pt-2 border-t border-slate-100 shrink-0">
-            <div className="rounded-xl px-3 py-2 bg-slate-50/80 border border-slate-200/70 shadow-2xs">
+            <div className="bf-lending-architecture rounded-xl px-3 py-2 bg-slate-50/80 border border-slate-200/70 shadow-2xs">
               <div className="text-[11px] font-bold text-slate-800 flex items-center gap-1.5 mb-1">
                 <span className="text-amber-500 text-[12px]">⚡</span>
                 <span>Lending Architecture</span>

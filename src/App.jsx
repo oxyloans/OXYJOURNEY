@@ -22,8 +22,6 @@ function AppRoutes() {
   const [chatStart, setChatStart] = useState(null);
   usePathListener(setPath);
 
-  if (/^\/(?:oxy-journey\/)?delete-account\/?$/.test(path)) return <DeleteAccountHtmlRedirect />;
-  if (/^\/(?:oxy-journey\/)?privacy-policy\/?$/.test(path)) return <PrivacyPolicyRedirect />;
 
   // Home page -> chat. A new intent (profession, typed request or life stage) begins a fresh
   // conversation; the plain "AI Assistant" button resumes the current one.
@@ -60,15 +58,6 @@ function AppRoutes() {
   if (/^\/business-card\/?$/.test(path)) return <BusinessCardPage onBack={() => goTo("/")} onAssistant={() => openChat()} />;
   if (path === "/" || path === "") return <HomeLanding onStart={openChat} onBusinessCard={() => goTo("/business-card")} />;
   return <JourneyHome start={chatStart} />;
-}
-
-function DeleteAccountHtmlRedirect() {
-  useEffect(() => { window.location.replace("/delete-account.html"); }, []);
-  return <main className="route-loading" role="status" aria-live="polite">Opening account deletion…</main>;
-}
-function PrivacyPolicyRedirect() {
-  useEffect(() => { window.location.replace("/privacy-policy.html"); }, []);
-  return <main className="route-loading" role="status" aria-live="polite">Opening privacy policy…</main>;
 }
 
 function usePathListener(setPath) {
