@@ -270,6 +270,20 @@ export default function GoldPosts() {
     return () => { cancelled = true; };
   }, [signedIn, thinking]);
 
+  async function saveCurrentChat() {
+    const userId = localStorage.getItem("userId");
+    const id = storySessionId.current;
+    if (!userId || !id) throw new Error("Your chat session is not ready. Please try again before leaving this page.");
+    const response = await fetch(`${STREAM_API_ROOT}/ai-service/vibe-code/user/${encodeURIComponent(userId)}/gold-history/${encodeURIComponent(id)}?save=true`, { method: "POST" });
+    if (!response.ok) throw new Error(`Your photo is ready, but the chat could not be saved (${response.status}). Try posting again to retry saving.`);
+    try {
+      const items = await getUserSessions(userId);
+      if (localStorage.getItem("userId") === userId) setGoldSessions(items.filter(item => item.sessionId.endsWith("-gold")));
+    } catch {
+      throw new Error("Your chat was saved, but the sidebar could not refresh. Refresh the page to see it.");
+    }
+  }
+
   async function finishChat(saveChat: boolean) {
     if (thinking || savingChat) return;
     const userId = localStorage.getItem("userId");
@@ -292,6 +306,7 @@ export default function GoldPosts() {
   }
 
   function start() {
+    if (loading) return;
     if (!signedIn || !localStorage.getItem("userId")) { open("chat"); setLoginOpen(true); return; }
     if (hasDraft || answer.trim() || title.trim() || body.trim() || photo) {
       discardDialogRef.current?.showModal();
@@ -364,8 +379,14 @@ export default function GoldPosts() {
       return;
     }
     setLoading(true);
-    try { setPhoto(await compressPhoto(file)); }
-    catch { setError("This photo could not be opened. Please choose another."); }
+    try {
+      let compressed: string;
+      try { compressed = await compressPhoto(file); }
+      catch { throw new Error("This photo could not be opened. Please choose another."); }
+      setPhoto(compressed);
+      await saveCurrentChat();
+    }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "Could not save the chat. Please try again."); }
     finally { setLoading(false); }
   }
 
@@ -383,6 +404,7 @@ export default function GoldPosts() {
     if (body.length > 5000) { setError("Shorten your story to 5,000 characters before posting."); return; }
     setLoading(true); setError("");
     try {
+      await saveCurrentChat();
       const image = await fetch(photo).then(response => response.blob());
       const form = new FormData(); form.set("userId", userId); form.set("sessionId", storySessionId.current); form.set("chatHistory", answers.map((answer, i) => `${questions[i]}\n${answer}`).join("\n\n"));
       form.set("title", title.trim()); form.set("body", body.trim()); form.set("photo", image, "gold-story.jpg");
