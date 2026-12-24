@@ -430,8 +430,17 @@ const legacyTextState = new WeakMap<Text, { source: string; translated: string }
 const legacyAttributeState = new WeakMap<Element, Map<string, { source: string; translated: string }>>();
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<AppLanguage>("te");
-  const setLanguage = (next: AppLanguage) => setLanguageState(next);
+  const [language, setLanguageState] = useState<AppLanguage>(() => {
+    try {
+      const saved = window.localStorage.getItem(LANGUAGE_KEY);
+      if (saved === "en" || saved === "te") return saved;
+    } catch { /* use browser language */ }
+    return navigator.language?.toLowerCase().startsWith("te") ? "te" : "en";
+  });
+  const setLanguage = (next: AppLanguage) => {
+    try { window.localStorage.setItem(LANGUAGE_KEY, next); } catch { /* unavailable */ }
+    setLanguageState(next);
+  };
   useEffect(() => {
     document.documentElement.lang = language;
     document.body.dataset.language = language;

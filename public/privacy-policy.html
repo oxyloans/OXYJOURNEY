@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+  <meta charset="utf-8">
+  <meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f9fc">
+  <title>OXYJOURNEYS Privacy Policy</title>
+  <style>
+    @font-face{font-family:Manrope;font-style:normal;font-weight:400 800;font-display:swap;src:url("/fonts/xn7gYHE41ni1AdIRggexSg.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+    :root{font-family:"Manrope","Inter","Segoe UI",system-ui,sans-serif;color:#20263a;background:#f8f9fc;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh}.header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px max(24px,calc((100vw - 960px)/2));border-bottom:1px solid #e8ebf2;background:rgba(255,255,255,.94);backdrop-filter:blur(14px)}
+    .brand{display:inline-flex;align-items:center}.brand img{display:block;width:170px;height:auto;max-height:38px;object-fit:contain}.actions{display:flex;align-items:center;gap:10px}.back,.language{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid #e2e6ef;border-radius:999px;background:#fff;color:#4d5680;text-decoration:none;font:700 13px "Manrope","Inter","Segoe UI",sans-serif;cursor:pointer}.back:hover,.language:hover{border-color:#c8c5f3;background:#f7f6ff}.back:focus-visible,.language:focus-visible,.content a:focus-visible,.footer a:focus-visible{outline:3px solid #b8adf6;outline-offset:3px}
+    .main{width:min(820px,calc(100% - 40px));margin:0 auto;padding:64px 0 88px}.heading{text-align:center}.icon{display:inline-grid;width:48px;height:48px;place-items:center;border:1px solid #e1dcfc;border-radius:16px;background:#f1efff;color:#6552ca}.icon svg{width:22px;height:22px}.eyebrow{margin:18px 0 8px;color:#6654bf;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.heading h1{margin:0;color:#1e2440;font-size:clamp(32px,5vw,46px);line-height:1.12;letter-spacing:-.035em}.notice{margin:34px 0 38px;padding:17px 20px;border:1px solid #e4e2f8;border-radius:16px;background:linear-gradient(120deg,#f3f1ff,#f0f6ff);color:#4a4d68;font-size:14px;line-height:1.75}.content{padding:34px clamp(22px,5vw,52px);border:1px solid #e9ebf1;border-radius:22px;background:#fff;box-shadow:0 14px 45px rgba(36,43,79,.055)}.content section+section{margin-top:31px;padding-top:27px;border-top:1px solid #eef0f5}.content h2{margin:0 0 11px;color:#252b45;font-size:18px;line-height:1.4;letter-spacing:-.015em}.content p{margin:0 0 12px;color:#586077;font-size:14px;line-height:1.8}.content p:last-child{margin-bottom:0}.content a{color:#5e4cc0;font-weight:700}.footer{display:flex;align-items:center;justify-content:center;gap:10px;padding:24px;color:#80879a;font-size:12px}.footer a{color:#5c4dc0;text-decoration:none;font-weight:750}
+    @media(max-width:600px){.header{padding:10px 16px}.brand img{width:140px}.actions{gap:7px}.back,.language{padding:8px 10px;font-size:12px}.main{width:calc(100% - 28px);padding:42px 0 56px}.notice{margin:26px 0;padding:14px 16px}.content{padding:25px 20px;border-radius:18px}.content h2{font-size:16px}.content p{font-size:13.5px}}
+  </style>
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="/" aria-label="OXYJOURNEYS home"><img src="/oxyjourneys-logo.webp" alt="OXYJOURNEYS"></a>
+    <div class="actions">
+      <button class="language" id="language" type="button" aria-label="Switch language">తెలుగు</button>
+      <a class="back" id="back" href="/">← Back to OXYJOURNEYS</a>
+    </div>
+  </header>
+  <main class="main">
+    <div class="heading">
+      <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 19 6v5c0 4.7-3 8-7 10-4-2-7-5.3-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+      <p class="eyebrow" id="eyebrow">Your information and choices</p>
+      <h1 id="title">Privacy Policy</h1>
+    </div>
+    <div class="notice" id="notice"></div>
+    <article class="content" id="content"></article>
+  </main>
+  <footer class="footer"><a href="/">OXYJOURNEYS</a><span aria-hidden="true">·</span><span id="footerTitle">Privacy Policy</span></footer>
+  <script>
+    if (/\/privacy-policy\.html\/?$/.test(window.location.pathname)) {
+      window.history.replaceState({}, "", window.location.pathname.replace(/\.html\/?$/, ""));
+    }
+    const email = "support@askoxy.ai";
+    const copy = {
+      en: {
+        back:"← Back to OXYJOURNEYS", eyebrow:"Your information and choices", title:"Privacy Policy", footer:"Privacy Policy",
+        notice:"This policy covers OXYJOURNEYS life-stage, profession, platform, AI guidance, account, business-card, student, and shared-chat journeys. You can read it without signing in.",
+        sections:[
+          ["1. Who this policy covers",["“OXYJOURNEYS,” “we,” and “our” refer to the OXYJOURNEYS service and the team operating it. Some journeys may connect you with a separate OXY service or an independent partner; their privacy notices may also apply."]],
+          ["2. Information you provide",["Journey prompts, messages, journey selections, and language preference; mobile or WhatsApp number, country code, OTP verification details, and account identifiers when you sign in; business-card images or PDFs and details extracted from them; student details such as name, email, role, and responsibilities; and messages in shared chats.","Share only what is needed. Do not include passwords, payment-card details, government ID numbers, or another person’s sensitive information unless specifically requested and you are authorized to provide it."]],
+          ["3. Information handled automatically",["Browser storage may keep journey and sign-in state on your device. Account identifiers and authentication tokens may be saved when you sign in. A temporary device identifier may be used for OTP verification. Your browser and website host may process technical and security information needed to deliver the site."]],
+          ["4. How we use information",["To answer prompts and provide requested AI guidance; verify accounts and maintain sessions; retrieve journey history; process business cards or student details when requested; enable shared chats and requested connections; protect and improve the service; and meet legal obligations or handle support requests."]],
+          ["5. When information is shared",["Information submitted to a journey is sent to providers that operate the OXYJOURNEYS website, APIs, AI responses, account verification, and file processing. Information needed for a connection or shared chat may be shown or sent to its participants. Provider practices are governed by their applicable terms.","We may disclose information to protect people or the service, respond to lawful requests, or establish or defend legal claims."]],
+          ["6. Retention and security",["Journey messages, account records, uploads, and related records may be retained as needed for the stated purposes, account history, security, or legal requirements. Exact periods depend on the system and journey. We use safeguards appropriate to operating the service, but no internet transmission or storage method is completely secure.","Sign out on shared devices and clear browser storage if you do not want account or session state to remain there."]],
+          ["7. Your choices and privacy requests",["You choose what to include in prompts and uploads and may stop using a journey at any time. To request access to, correction or deletion of information, or to raise a privacy concern, email {{email}}. Describe the journey and provide enough information to locate the record. Do not email passwords, OTPs, or full payment credentials. We may verify your identity and retain information where legally required."]],
+          ["8. Children and family journeys",["Some journeys discuss childhood, education, health, or family support and are intended for adults planning those services. A parent or lawful guardian should provide a child’s information only when authorized and only to the extent needed."]],
+          ["9. Other services and updates",["Other websites and services follow their own privacy practices. We may update this policy as journeys or requirements change. Material changes will be posted here; the date above shows the latest revision."]],
+          ["10. Contact us",["For privacy questions, correction or deletion requests, or complaints, contact OXYJOURNEYS support at {{email}}."]]
+        ]
+      },
+      te: {
+        back:"← OXYJOURNEYS‌కు తిరిగి వెళ్లండి", eyebrow:"మీ సమాచారం, మీ ఎంపికలు", title:"గోప్యతా విధానం", footer:"గోప్యతా విధానం",
+        notice:"ఈ విధానం OXYJOURNEYS జీవిత దశ, వృత్తి, ప్లాట్‌ఫారమ్, AI మార్గదర్శనం, ఖాతా, బిజినెస్ కార్డ్, విద్యార్థి మరియు భాగస్వామ్య చాట్ జర్నీలకు వర్తిస్తుంది. సైన్ ఇన్ చేయకుండానే దీన్ని చదవవచ్చు.",
+        sections:[
+          ["1. ఈ విధానం ఎవరికి వర్తిస్తుంది",["“OXYJOURNEYS,” “మేము,” “మా” అంటే OXYJOURNEYS సేవ మరియు దాన్ని నిర్వహించే బృందం. కొన్ని జర్నీలు మిమ్మల్ని వేరే OXY సేవకు లేదా స్వతంత్ర భాగస్వామికి అనుసంధానించవచ్చు; వారి గోప్యతా విధానాలు కూడా వర్తించవచ్చు."]],
+          ["2. మీరు అందించే సమాచారం",["జర్నీ ప్రశ్నలు, సందేశాలు, ఎంపికలు, భాష; సైన్ ఇన్ సమయంలో మొబైల్ లేదా WhatsApp నంబర్, దేశ కోడ్, OTP ధృవీకరణ మరియు ఖాతా వివరాలు; అప్‌లోడ్ చేసే బిజినెస్ కార్డ్ చిత్రం లేదా PDF, అందులోని వివరాలు; పేరు, ఇమెయిల్, పాత్ర, బాధ్యతలు వంటి విద్యార్థి వివరాలు; భాగస్వామ్య చాట్ సందేశాలు.","మీ అభ్యర్థనకు అవసరమైన సమాచారాన్ని మాత్రమే పంచుకోండి. ప్రత్యేకంగా అడగకపోతే పాస్‌వర్డ్‌లు, చెల్లింపు కార్డ్ వివరాలు, ప్రభుత్వ గుర్తింపు సంఖ్యలు లేదా ఇతరుల సున్నితమైన సమాచారాన్ని ఇవ్వవద్దు."]],
+          ["3. స్వయంచాలకంగా నిర్వహించే సమాచారం",["మీ పరికరంలో జర్నీ మరియు సైన్-ఇన్ స్థితిని గుర్తుంచుకోవడానికి బ్రౌజర్ నిల్వ ఉపయోగించవచ్చు. సైన్ ఇన్ చేసినప్పుడు ఖాతా వివరాలు, ధృవీకరణ టోకెన్లు సేవ్ కావచ్చు. OTP ధృవీకరణకు తాత్కాలిక పరికర గుర్తింపు సంఖ్యను ఉపయోగించవచ్చు. వెబ్‌సైట్‌ను అందించడానికి అవసరమైన సాంకేతిక, భద్రతా సమాచారాన్ని బ్రౌజర్ లేదా హోస్ట్ నిర్వహించవచ్చు."]],
+          ["4. సమాచారాన్ని ఎలా ఉపయోగిస్తాము",["మీ ప్రశ్నలకు సమాధానం, AI మార్గదర్శనం ఇవ్వడానికి; ఖాతా ధృవీకరణ, సెషన్ నిర్వహణ, జర్నీ చరిత్ర చూపడానికి; మీరు కోరినప్పుడు కార్డ్ లేదా విద్యార్థి వివరాలు ప్రాసెస్ చేయడానికి; భాగస్వామ్య చాట్ లేదా అనుసంధానం కల్పించడానికి; సేవ భద్రత, మెరుగుదల కోసం; చట్టపరమైన బాధ్యతలు, మద్దతు అభ్యర్థనలు నిర్వహించడానికి."]],
+          ["5. సమాచారం ఎప్పుడు పంచుకుంటాము",["OXYJOURNEYS వెబ్‌సైట్, APIలు, AI సమాధానాలు, ఖాతా ధృవీకరణ, ఫైల్ ప్రాసెసింగ్ నిర్వహించే ప్రదాతలకు మీరు సమర్పించిన సమాచారం పంపబడుతుంది. మీరు కోరిన అనుసంధానం లేదా భాగస్వామ్య చాట్‌కు అవసరమైన సమాచారం సంబంధిత వ్యక్తులకు చూపవచ్చు లేదా పంపవచ్చు. ఆ ప్రదాతల విధానాలకు వారి నిబంధనలు వర్తిస్తాయి.","వ్యక్తులు లేదా సేవను రక్షించడానికి, చట్టబద్ధమైన అభ్యర్థనలకు స్పందించడానికి లేదా చట్టపరమైన హక్కులను రక్షించడానికి సమాచారాన్ని వెల్లడించవచ్చు."]],
+          ["6. నిల్వ మరియు భద్రత",["జర్నీ సందేశాలు, ఖాతా రికార్డులు, అప్‌లోడ్‌లు, సంబంధిత సమాచారం పేర్కొన్న ప్రయోజనాలు, ఖాతా చరిత్ర, భద్రత లేదా చట్టపరమైన అవసరాల కోసం అవసరమైనంతకాలం నిల్వ ఉండవచ్చు. ఖచ్చితమైన వ్యవధి వ్యవస్థ, జర్నీపై ఆధారపడి ఉంటుంది. తగిన భద్రతా చర్యలు ఉపయోగిస్తాము; అయినా ఇంటర్నెట్‌లో పంపే లేదా నిల్వ చేసే సమాచారం పూర్తిగా సురక్షితం అని హామీ ఇవ్వలేము.","ఇతరులతో పంచుకునే పరికరాల్లో సైన్ అవుట్ చేయండి. ఆ పరికరంలో ఖాతా లేదా సెషన్ ఉండకూడదంటే బ్రౌజర్ నిల్వను క్లియర్ చేయండి."]],
+          ["7. మీ ఎంపికలు, గోప్యతా అభ్యర్థనలు",["సందేశాలు, అప్‌లోడ్‌లలో ఏమి ఇవ్వాలో మీరు ఎంచుకోవచ్చు; ఎప్పుడైనా జర్నీని ఆపవచ్చు. మీ సమాచారాన్ని చూడటం, సరిచేయటం, తొలగించటం లేదా గోప్యతా సమస్యను తెలియజేయటానికి {{email}} కు ఇమెయిల్ చేయండి. సంబంధిత జర్నీని, రికార్డు గుర్తించేందుకు సరిపడా వివరాలను ఇవ్వండి. పాస్‌వర్డ్, OTP లేదా పూర్తి చెల్లింపు వివరాలను ఇమెయిల్ చేయవద్దు. చర్యకు ముందు మీ గుర్తింపును నిర్ధారించవచ్చు; చట్టం కోరితే సమాచారాన్ని నిల్వ చేయవచ్చు."]],
+          ["8. పిల్లలు, కుటుంబ జర్నీలు",["కొన్ని జర్నీలు బాల్యం, విద్య, ఆరోగ్యం లేదా కుటుంబ సహాయం గురించి ఉంటాయి; ఆ సేవలను ప్రణాళిక చేసే పెద్దల కోసం ఉద్దేశించబడ్డాయి. తల్లిదండ్రులు లేదా చట్టబద్ధ సంరక్షకులు అనుమతి ఉన్నప్పుడే పిల్లల సమాచారాన్ని, అవసరమైన మేరకే అందించాలి."]],
+          ["9. ఇతర సేవలు, విధాన మార్పులు",["ఇతర వెబ్‌సైట్‌లు, సేవలకు వాటి స్వంత గోప్యతా విధానాలు వర్తిస్తాయి. జర్నీలు లేదా అవసరాలు మారినప్పుడు ఈ విధానాన్ని నవీకరించవచ్చు. ముఖ్యమైన మార్పులను ఇక్కడ ప్రచురిస్తాము; పైనున్న తేదీ తాజా సవరణను సూచిస్తుంది."]],
+          ["10. మమ్మల్ని సంప్రదించండి",["గోప్యతా ప్రశ్నలు, సమాచారం సవరణ లేదా తొలగింపు అభ్యర్థనలు, ఫిర్యాదుల కోసం OXYJOURNEYS మద్దతు బృందానికి {{email}} వద్ద రాయండి."]]
+        ]
+      }
+    };
+    let language = "en";
+    try { language = localStorage.getItem("oxyjourneys_language") === "te" ? "te" : "en"; } catch (_) {}
+    const contentRoot = document.getElementById("content");
+    function renderEmailText(container, value) {
+      const parts = value.split("{{email}}");
+      parts.forEach((part, index) => {
+        if (part) container.append(document.createTextNode(part));
+        if (index < parts.length - 1) {
+          const link = document.createElement("a");
+          link.href = `mailto:${email}`;
+          link.textContent = email;
+          container.append(link);
+        }
+      });
+    }
+    function render() {
+      const text = copy[language];
+      document.documentElement.lang = language;
+      document.getElementById("back").textContent = text.back;
+      document.getElementById("eyebrow").textContent = text.eyebrow;
+      document.getElementById("title").textContent = text.title;
+      document.getElementById("notice").textContent = text.notice;
+      document.getElementById("footerTitle").textContent = text.footer;
+      const toggle = document.getElementById("language");
+      toggle.textContent = language === "te" ? "English" : "తెలుగు";
+      toggle.setAttribute("aria-label", language === "te" ? "Switch to English" : "తెలుగులోకి మార్చండి");
+      contentRoot.replaceChildren();
+      for (const [title, paragraphs] of text.sections) {
+        const section = document.createElement("section");
+        const heading = document.createElement("h2");
+        heading.textContent = title;
+        section.append(heading);
+        for (const value of paragraphs) {
+          const paragraph = document.createElement("p");
+          renderEmailText(paragraph, value);
+          section.append(paragraph);
+        }
+        contentRoot.append(section);
+      }
+    }
+    document.getElementById("language").addEventListener("click", () => {
+      language = language === "te" ? "en" : "te";
+      try { localStorage.setItem("oxyjourneys_language", language); } catch (_) {}
+      render();
+    });
+    render();
+  </script>
+</body>
+</html>

@@ -457,20 +457,6 @@ export default function ChatBox({
 
   useEffect(() => () => { try { recognitionRef.current?.abort(); } catch { /* ignore */ } }, []);
 
-  function speakResponse(text: string) {
-    if (typeof window === "undefined" || !("speechSynthesis" in window) || !text.trim()) return;
-    const plain = text.replace(/https?:\/\/\S+/g, "").replace(/[*_`#>|\[\]()~-]/g, " ").replace(/\s+/g, " ").trim();
-    if (!plain) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(plain);
-    utterance.lang = isTelugu ? "te-IN" : "en-IN";
-    const voices = window.speechSynthesis.getVoices();
-    const preferred = voices.find(voice => voice.lang.toLowerCase().startsWith(isTelugu ? "te" : "en-in"));
-    if (preferred) utterance.voice = preferred;
-    utterance.rate = isTelugu ? 0.92 : 1;
-    window.speechSynthesis.speak(utterance);
-  }
-
   const activeConversation = useMemo(
     () =>
       conversations.find((item) => item.id === activeConversationId) ||
@@ -610,13 +596,11 @@ export default function ChatBox({
       });
 
       await drainText();
-      const completedReply = conversationsRef.current.find(conversation => conversation.id === conversationId)?.messages.find(item => item.id === assistantId)?.content || "";
       updateConversationMessages(conversationId, (messages) =>
         messages.map((item) =>
           item.id === assistantId ? { ...item, streaming: false } : item
         )
       );
-      if (isTelugu && completedReply.trim()) speakResponse(completedReply);
     } catch (error) {
       flushText();
       console.error("ChatBox send failed", error);
@@ -881,10 +865,6 @@ export default function ChatBox({
                             </PickPersonContext.Provider>
                             {!message.streaming && message.content && (
                               <div className="cb-message-actions">
-                                <button type="button" className="cb-copy-button cb-speak-button" onClick={() => speakResponse(message.content)} title={t("Read response aloud", "సమాధానాన్ని వాయిస్‌లో వినండి")} aria-label={t("Read response aloud", "సమాధానాన్ని వాయిస్‌లో వినండి")}>
-                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>
-                                  <span>{t("Listen", "వినండి")}</span>
-                                </button>
                                 <button
                                   type="button"
                                   className="cb-copy-button"

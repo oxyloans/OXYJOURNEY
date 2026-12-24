@@ -22,6 +22,7 @@ import ChatBox, { type ChatBoxAdapter, type ChatBoxConversation, type ChatBoxMes
 import JourneySidebar from "./JourneySidebar";
 import MobileJourneyHeader from "./MobileJourneyHeader";
 import PageNavigation from "./PageNavigation";
+import "./HomeLanding.css";
 import JourneyLoginModal from "./JourneyLoginModal";
 import { useResizableSidebar } from "../hooks/useResizableSidebar";
 import { getChatPresence, markSessionOwner } from "../services/sessionChatApi";
@@ -1040,18 +1041,19 @@ const adapter: ChatBoxAdapter = {
               <PageNavigation page="dashboard" />
               <button
                 type="button"
-                className="oxj-home-partner-button oxj-new-chat-button"
+                className="hl-assistant journey-new-chat"
                 onClick={resetConversation}
                 disabled={loading}
                 aria-label="Start a new chat"
               >
-                <svg className="oxj-new-chat-sparkle" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 2.75c.35 4.95 3.3 7.9 8.25 8.25-4.95.35-7.9 3.3-8.25 8.25C11.65 14.3 8.7 11.35 3.75 11 8.7 10.65 11.65 7.7 12 2.75Z" />
-                  <path d="M5.25 2.5c.1 1.55 1.03 2.48 2.58 2.58-1.55.1-2.48 1.03-2.58 2.58-.1-1.55-1.03-2.48-2.58-2.58 1.55-.1 2.48-1.03 2.58-2.58Z" />
-                  <path d="M18.9 16.65c.08 1.25.83 2 2.08 2.08-1.25.08-2 .83-2.08 2.08-.08-1.25-.83-2-2.08-2.08 1.25-.08 2-.83 2.08-2.08Z" />
-                </svg>
-                <span className="oxj-new-chat-label">New chat</span>
-                <i className="oxj-new-chat-particles" aria-hidden="true" />
+                <span className="hl-assistant-icon" aria-hidden="true">
+                  <span><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z" /></svg></span>
+                  <span><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z" /></svg></span>
+                </span>
+                <span className="hl-assistant-label">
+                  <span>New chat</span>
+                  <span aria-hidden="true">New chat</span>
+                </span>
               </button>
             </div>
           }

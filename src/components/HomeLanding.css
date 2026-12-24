@@ -188,3 +188,6 @@ body[data-language="te"] :is(.hl-card strong,.hl-card>span,.hl-quick button,.hl-
   .hl-prompt{animation:none;background-position:0 0,50% 50%}
   .hl-voice{animation:none;transition:none}
 }
+
+.hl-privacy-footer a{color:#5f50bf;text-decoration:none}
+.hl-privacy-footer a:hover{text-decoration:underline}
