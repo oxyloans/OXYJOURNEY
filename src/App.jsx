@@ -31,6 +31,7 @@ function AppRoutes() {
   }, [path]);
 
 
+
   // Home page -> chat. A new intent (profession, typed request or life stage) begins a fresh
   // conversation; the plain "AI Assistant" button resumes the current one.
   function openChat(start) {
