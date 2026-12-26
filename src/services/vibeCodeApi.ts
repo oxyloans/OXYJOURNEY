@@ -76,6 +76,10 @@ function contextToCategory(context?: ChatContext | null) {
   };
 }
 
+export class ApiError extends Error {
+  constructor(message: string, public status: number) { super(message); }
+}
+
 async function parseJson<T>(response: Response): Promise<T> {
   const contentType = response.headers.get("content-type") || "";
   let payload: any = null;
@@ -94,8 +98,8 @@ async function parseJson<T>(response: Response): Promise<T> {
         ? payload
         : payload?.message || payload?.error;
 
-    throw new Error(
-      backendMessage || `API request failed with status ${response.status}`
+    throw new ApiError(
+      backendMessage || `API request failed with status ${response.status}`, response.status
     );
   }
 
@@ -173,6 +177,29 @@ export async function sendVibeCodeMessage(
   return decodeVibeCodeStream(response, options.onChunk, options.onMetadata, options.onReplace);
 }
 
+export async function sendGoldStoryMessage(message: string, history: string, questionNumber: number, sessionId?: string, onSession?: (id: string) => void): Promise<string> {
+  const identity = getJourneyIdentity();
+  if (!identity) throw new Error("Please sign in to chat about your gold story.");
+  const response = await fetch(`${STREAM_API_ROOT}/ai-service/vibe-code/message/stream`, {
+    method: "POST", headers: { Accept: "text/event-stream", "Content-Type": "application/json" },
+    body: JSON.stringify({ message, sessionId, categoryType: "GOLD_STORY", categoryValue: history, goldStoryQuestionNumber: questionNumber,
+      ...(identity ? { userId: identity.userId, userMobile: identity.userMobile } : {}) }),
+  });
+  if (!response.ok) throw new Error(`Story interview failed (${response.status})`);
+  try {
+    const result = await decodeVibeCodeStream(response);
+    if (result.sessionId) onSession?.(result.sessionId);
+    return result.reply?.trim() || "";
+  } catch (error) {
+    // Retry only a confirmed missing session, before the backend processed the turn.
+    // Omitting the stale ID lets the backend generate a fresh ID for this account.
+    if (sessionId && error instanceof Error && "code" in error && error.code === "SESSION_NOT_FOUND") {
+      onSession?.("");
+      return sendGoldStoryMessage(message, history, questionNumber, "", onSession);
+    }
+    throw error;
+  }
+}
 export async function getVibeCodeHistory(
   sessionId: string
 ): Promise<VibeCodeHistoryItem[]> {
@@ -565,4 +592,8 @@ export async function sendDirectChatMessage(
     { method: "POST", body: JSON.stringify(body) },
     STREAM_API_ROOT
   );
+}
+
+export async function getGoldSessionHistory(userId: string, sessionId: string) {
+  return apiFetch<VibeCodeHistoryItem[]>(`/ai-service/vibe-code/user/${encodeURIComponent(userId)}/gold-history/${encodeURIComponent(sessionId)}`, { method: "GET" }, STREAM_API_ROOT);
 }

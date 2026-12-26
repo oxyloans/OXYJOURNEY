@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { useLanguage } from "../i18n/LanguageContext";
+import { LanguageToggle, translateUiText, useLanguage } from "../i18n/LanguageContext";
 import BusinessCardHistory from "./BusinessCardHistory";
 import {
   classificationLabel,
@@ -225,6 +225,12 @@ function Rail({
             </div>
 
             <div className="oxj-popover-divider" />
+            <a className="oxj-popover-btn oxj-popover-delete" href="/delete-account" role="menuitem">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 6h18M8 6V4h8v2m3 0-.9 14H5.9L5 6m5 4v6m4-6v6" />
+              </svg>
+              <span>Delete account</span>
+            </a>
 
             {isLoggedIn && onLogout ? (
               <button
@@ -254,6 +260,8 @@ function Rail({
             ) : null}
           </div>
         )}
+
+        <LanguageToggle />
 
         <button
           type="button"
@@ -302,7 +310,7 @@ export default function JourneySidebar({
   loggedIn = false,
   onLogout,
 }: JourneySidebarProps) {
-  const { language } = useLanguage();
+  const { language, isTelugu } = useLanguage();
   const query = search.trim().toLowerCase();
   const controlsId = useId();
   const [draftStageId, setDraftStageId] = useState(stageId);
@@ -394,16 +402,19 @@ export default function JourneySidebar({
   const filteredStages = useMemo(() => {
     if (!query) return LIFE_STAGES;
     return LIFE_STAGES.filter((stage) =>
-      `${stage.title} ${stage.shortLabel} ${stage.description}`
+      `${stage.title} ${stage.shortLabel} ${stage.description} ${isTelugu ? `${translateUiText(stage.title)} ${translateUiText(stage.shortLabel)} ${translateUiText(stage.description)}` : ""}`
         .toLowerCase()
         .includes(query)
     );
-  }, [query]);
+  }, [query, isTelugu]);
 
   const filteredProfessions = useMemo(() => {
     if (!query) return TOP_CLASSIFICATIONS;
-    return TOP_CLASSIFICATIONS.filter(item => classificationLabel(item).toLowerCase().includes(query));
-  }, [query]);
+    return TOP_CLASSIFICATIONS.filter(item => {
+      const label = classificationLabel(item);
+      return `${label} ${isTelugu ? translateUiText(label) : ""}`.toLowerCase().includes(query);
+    });
+  }, [query, isTelugu]);
 
   const visiblePlatforms = useMemo(() => {
     if (!query) return PLATFORMS;
@@ -625,7 +636,7 @@ export default function JourneySidebar({
                   onClick={() => { setDraftStageId(stage.id); onStageSelect(stage); }}
                 >
                   <span className="oxj-reference-dot" />
-                  <span>{stage.title}</span>
+                  <span>{isTelugu ? translateUiText(stage.title) : stage.title}</span>
                   {draftStageId === stage.id && <span className="oxj-reference-check" aria-hidden="true">✓</span>}
                 </button>
               )) : <div className="oxj-list-empty">No matching life stages.</div>}
@@ -646,7 +657,7 @@ export default function JourneySidebar({
                     onClick={() => onProfessionSelect?.(item.name)}
                   >
                     <span className="oxj-reference-dot" />
-                    <span>{classificationLabel(item)}</span>
+                  <span>{isTelugu ? translateUiText(classificationLabel(item)) : classificationLabel(item)}</span>
                     {selected && <span className="oxj-reference-check" aria-hidden="true">✓</span>}
                   </button>
                 );
@@ -874,6 +885,12 @@ export default function JourneySidebar({
               </div>
 
               <div className="oxj-popover-divider" />
+            <a className="oxj-popover-btn oxj-popover-delete" href="/delete-account" role="menuitem">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 6h18M8 6V4h8v2m3 0-.9 14H5.9L5 6m5 4v6m4-6v6" />
+              </svg>
+              <span>Delete account</span>
+            </a>
 
               {isUserLoggedIn && onLogout ? (
                 <button
@@ -905,26 +922,29 @@ export default function JourneySidebar({
             </div>
           )}
 
-          <button
-            type="button"
-            className={`oxj-profile ${profileMenuOpen && isUserLoggedIn ? "is-menu-open" : ""}`}
-            onClick={() => { if (isUserLoggedIn && onLogout) setProfileMenuOpen(open => !open); }}
-            aria-expanded={isUserLoggedIn ? profileMenuOpen : undefined}
-            aria-haspopup={isUserLoggedIn && onLogout ? "menu" : undefined}
-            style={isUserLoggedIn && onLogout ? undefined : { cursor: "default" }}
-            title={activeName}
-          >
-            <ProfileAvatar profile={{ ...profile, name: activeName, avatarUrl: profile?.avatarUrl }} />
-            <span className="oxj-profile-text">
-              <strong>{activeName}</strong>
-              <small>{activeSubtitle}</small>
-            </span>
-            {isUserLoggedIn && onLogout && (
-              <span className={`oxj-profile-chevron ${profileMenuOpen ? "is-rotated" : ""}`} aria-hidden="true">
-                <ChevronIcon />
+          <div className="oxj-profile-footer-row">
+            <LanguageToggle />
+            <button
+              type="button"
+              className={`oxj-profile ${profileMenuOpen && isUserLoggedIn ? "is-menu-open" : ""}`}
+              onClick={() => { if (isUserLoggedIn && onLogout) setProfileMenuOpen(open => !open); }}
+              aria-expanded={isUserLoggedIn ? profileMenuOpen : undefined}
+              aria-haspopup={isUserLoggedIn && onLogout ? "menu" : undefined}
+              style={isUserLoggedIn && onLogout ? undefined : { cursor: "default" }}
+              title={activeName}
+            >
+              <ProfileAvatar profile={{ ...profile, name: activeName, avatarUrl: profile?.avatarUrl }} />
+              <span className="oxj-profile-text">
+                <strong>{activeName}</strong>
+                <small>{activeSubtitle}</small>
               </span>
-            )}
-          </button>
+              {isUserLoggedIn && onLogout && (
+                <span className={`oxj-profile-chevron ${profileMenuOpen ? "is-rotated" : ""}`} aria-hidden="true">
+                  <ChevronIcon />
+                </span>
+              )}
+            </button>
+          </div>
         </div>
       </div>
     </div>

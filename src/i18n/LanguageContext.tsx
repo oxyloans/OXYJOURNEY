@@ -7,6 +7,36 @@ export const TELUGU_LOGO = "/telugu-oxyjourneys-logo.png";
 const normalizeBrandName = (value: string) => value.replace(/OXY Journeys|OXY జర్నీస్|OxyJourneys|Oxyజర్నీస్|OXY JOURNEYS/g, "OXYJOURNEYS");
 
 const exact: Record<string, string> = {
+  "Every journey, one AI partner": "ప్రతి జర్నీకి ఒక AI భాగస్వామి",
+  "Every piece of gold has a story": "ప్రతి బంగారు ముక్కకు ఒక కథ ఉంటుంది", "Gold is not just an ornament. It’s a life-saving instrument.": "బంగారం కేవలం ఆభరణం కాదు. అది జీవితాన్ని కాపాడే సాధనం.", "Tell my story": "నా కథ చెప్పండి", "My gold story": "నా బంగారు కథ",
+  "Gold At Home.": "ఇంట్లో బంగారం.", "Help In One Day.": "ఒక రోజులో సహాయం.", "Mother’s Gold.": "అమ్మ బంగారం.", "Father’s Treatment.": "నాన్న చికిత్స.", "Wife’s Gold.": "భార్య బంగారం.", "Family’s New Home.": "కుటుంబానికి కొత్త ఇల్లు.",
+  "Family Gold.": "కుటుంబ బంగారం.", "Family Honour Saved.": "కుటుంబ గౌరవం కాపాడబడింది.", "Business Profit.": "వ్యాపార లాభం.", "Gold Savings.": "బంగారు పొదుపు.", "Grandmother’s Bangles.": "అమ్మమ్మ గాజులు.", "Grandson’s Education.": "మనవడి విద్య.",
+  "Daughter’s Wedding.": "కూతురి వివాహం.", "Every Month 1 Gram.": "ప్రతి నెల 1 గ్రాము.", "Daughter’s Future Safe.": "కూతురి భవిష్యత్తు భద్రం.", "First Salary.": "మొదటి జీతం.", "First Gold Coin.": "మొదటి బంగారు నాణెం.",
+  "Namaste": "నమస్కారం", "Which piece of gold is your story about, and who gave it to you?": "మీ కథ ఏ బంగారు ఆభరణం గురించి? దాన్ని మీకు ఎవరు ఇచ్చారు?",
+  "How did this gold help you?": "ఈ బంగారం మీకు ఎలా సహాయపడింది?", "How did you feel at that moment?": "ఆ సమయంలో మీకు ఎలా అనిపించింది?", "What happened next?": "తర్వాత ఏమి జరిగింది?",
+  "My mother's bangles, given to me": "నా తల్లి ఇచ్చిన గాజులు", "My mother's bangles, given to me…": "నా తల్లి ఇచ్చిన గాజులు…", "My wedding chain, from": "నా వివాహ గొలుసు, ఇచ్చిన వారు", "My wedding chain, from…": "నా వివాహ గొలుసు, ఇచ్చిన వారు…", "My first earrings, a gift from": "నా మొదటి చెవిపోగులు, బహుమతిగా ఇచ్చిన వారు", "My first earrings, a gift from…": "నా మొదటి చెవిపోగులు, బహుమతిగా ఇచ్చిన వారు…",
+  "New story": "కొత్త కథ", "Community posts": "కమ్యూనిటీ పోస్టులు", "My posts": "నా పోస్టులు", "You haven’t posted a story yet.": "మీరు ఇంకా కథను పోస్ట్ చేయలేదు.",
+  "Sign in to see your history": "మీ చరిత్రను చూడటానికి లాగిన్ అవ్వండి", "Back to home": "హోమ్‌కు తిరిగి వెళ్లండి", "Your gold story": "మీ బంగారు కథ",
+  "Tell me about your gold…": "మీ బంగారం గురించి చెప్పండి…", "Write your answer": "మీ సమాధానం రాయండి", "Your answer": "మీ సమాధానం",
+  "Sign in to share your gold story with the community.": "మీ బంగారు కథను కమ్యూనిటీతో పంచుకోవడానికి లాగిన్ అవ్వండి.", "Sign in to continue": "కొనసాగించడానికి లాగిన్ అవ్వండి",
+  "Sign in to upload your photo and share your story with the community.": "మీ ఫోటోను అప్‌లోడ్ చేసి కథను కమ్యూనిటీతో పంచుకోవడానికి లాగిన్ అవ్వండి.",
+  "Choose a photo that expresses what this experience meant to you.": "ఈ అనుభవం మీకు ఏమి అర్థమో తెలిపే ఫోటోను ఎంచుకోండి.",
+  "See the Stories page for inspiration (opens in a new tab)": "ప్రేరణ కోసం కథల పేజీని చూడండి (కొత్త ట్యాబ్‌లో తెరుచుకుంటుంది)",
+  "Reading photo…": "ఫోటోను చదువుతోంది…", "Change photo": "ఫోటో మార్చండి", "Upload a photo that tells your story": "మీ కథను చెప్పే ఫోటోను అప్‌లోడ్ చేయండి",
+  "Drop it here or click to browse. JPG, PNG or WebP, up to 10 MB. Use a photo you have permission to share.": "ఇక్కడ వదలండి లేదా బ్రౌజ్ చేయడానికి క్లిక్ చేయండి. JPG, PNG లేదా WebP, గరిష్ఠంగా 10 MB. పంచుకోవడానికి అనుమతి ఉన్న ఫోటోను ఉపయోగించండి.",
+  "Give your story a title": "మీ కథకు శీర్షిక ఇవ్వండి", "Story summary · review and edit before posting": "కథ సారాంశం · పోస్ట్ చేయడానికి ముందు పరిశీలించి సవరించండి",
+  "Your story and photo will appear in Posts for the community to read.": "కమ్యూనిటీ చదవడానికి మీ కథ మరియు ఫోటో పోస్టుల్లో కనిపిస్తాయి.", "Post": "పోస్ట్ చేయండి", "All posts": "అన్ని పోస్టులు",
+  "Your story is posted.": "మీ కథ పోస్ట్ చేయబడింది.", "No matching posts": "సరిపోలే పోస్టులు లేవు", "Previous": "మునుపటి", "Next": "తదుపరి", "Page": "పేజీ",
+  "Save this chat before starting a new one?": "కొత్త చాట్ ప్రారంభించే ముందు ఈ చాట్‌ను సేవ్ చేయాలా?", "Continue story": "కథను కొనసాగించండి", "Discard and start new": "వదిలి కొత్తది ప్రారంభించండి", "Saving…": "సేవ్ చేస్తోంది…", "Save chat and start new": "చాట్‌ను సేవ్ చేసి కొత్తది ప్రారంభించండి",
+  "Stories": "కథలు", "Posts": "పోస్టులు", "Privacy Policy": "గోప్యతా విధానం", "Sign In": "లాగిన్", "My account": "నా ఖాతా", "Log out": "లాగ్ అవుట్",
+  "Sponsored by": "స్పాన్సర్ చేసినవారు", "Share Your": "మీ", "Gold Story": "బంగారు కథ", "How Gold Helped You In Life?": "జీవితంలో బంగారం మీకు ఎలా సహాయపడింది?",
+  "Share My Story": "నా కథను పంచుకోండి", "Read Stories": "కథలు చదవండి", "Write your memory": "మీ జ్ఞాపకాన్ని రాయండి", "Add photo": "ఫోటో జోడించండి", "See it in posts": "పోస్టుల్లో చూడండి",
+  "Do you remember?": "మీకు గుర్తుందా?", "Tell this story": "ఈ కథ చెప్పండి", "Our Matchmaking Engine": "మా మ్యాచ్‌మేకింగ్ ఇంజిన్",
+  "DO YOU REMEMBER?": "మీకు గుర్తుందా?", "Which piece of gold would you never part with?": "మీరు ఎప్పటికీ వదులుకోలేని బంగారం ఏది?", "The gold I would never part with": "నేను ఎప్పటికీ వదులుకోని బంగారం",
+  "Did gold ever help your family through a hard time?": "కష్ట సమయంలో బంగారం మీ కుటుంబానికి ఎప్పుడైనా సహాయపడిందా?", "When gold helped my family": "బంగారం నా కుటుంబానికి సహాయం చేసినప్పుడు",
+  "Who gave you your very first gold gift?": "మీకు మొదటి బంగారు బహుమతిని ఎవరు ఇచ్చారు?", "My first gold gift": "నా మొదటి బంగారు బహుమతి",
+  "Did gold ever help you chase a dream?": "మీ కలను సాధించడంలో బంగారం ఎప్పుడైనా సహాయపడిందా?", "The gold behind my dream": "నా కల వెనుక ఉన్న బంగారం",
+  "Doctor – Patient": "డాక్టర్ – రోగి", "Employee – Employer": "ఉద్యోగి – యజమాని", "Lender – Borrower": "రుణదాత – రుణగ్రహీత", "Buyer – Seller": "కొనుగోలుదారు – విక్రేత", "Business Card – Lead": "బిజినెస్ కార్డ్ – లీడ్",
   "Loading OXYJOURNEYS…": "OXYJOURNEYS లోడ్ అవుతోంది…",
   "Users": "వినియోగదారులు", "Search by name or journey": "పేరు లేదా జర్నీ ఆధారంగా వెతకండి", "Clear search": "వెతుకులాటను తొలగించండి",
   "No matching users": "సరిపోలే వినియోగదారులు లేరు", "No users yet": "ఇంకా వినియోగదారులు లేరు",
@@ -430,8 +460,17 @@ const legacyTextState = new WeakMap<Text, { source: string; translated: string }
 const legacyAttributeState = new WeakMap<Element, Map<string, { source: string; translated: string }>>();
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<AppLanguage>("te");
-  const setLanguage = (next: AppLanguage) => setLanguageState(next);
+  const [language, setLanguageState] = useState<AppLanguage>(() => {
+    try {
+      const saved = window.localStorage.getItem(LANGUAGE_KEY);
+      if (saved === "en" || saved === "te") return saved;
+    } catch { /* use browser language */ }
+    return navigator.language?.toLowerCase().startsWith("te") ? "te" : "en";
+  });
+  const setLanguage = (next: AppLanguage) => {
+    try { window.localStorage.setItem(LANGUAGE_KEY, next); } catch { /* unavailable */ }
+    setLanguageState(next);
+  };
   useEffect(() => {
     document.documentElement.lang = language;
     document.body.dataset.language = language;
@@ -443,10 +482,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
 export function useLanguage() { const state = useContext(LanguageContext); if (!state) throw new Error("LanguageProvider is required"); return state; }
 
-export function LanguageToggle() {
+export function LanguageToggle({ showEnglish = false }: { showEnglish?: boolean } = {}) {
   const { language, setLanguage } = useLanguage();
-  const next = language === "en" ? "te" : "en";
-  return <button type="button" className="app-language-button" onClick={() => setLanguage(next)} aria-label={language === "en" ? "తెలుగులోకి మార్చండి" : "Switch to English"}>
+  if (language === "te" && !showEnglish) return null;
+  return <button type="button" className="app-language-button" onClick={() => setLanguage(language === "en" ? "te" : "en")} aria-label={language === "en" ? "తెలుగులోకి మార్చండి" : "Switch to English"}>
     {language === "en" ? "తెలుగులో" : "English"}
   </button>;
 }

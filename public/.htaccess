@@ -2,6 +2,8 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+  RewriteRule ^(?:oxy-journey/)?privacy-policy/?$ /privacy-policy.html [L]
+  RewriteRule ^(?:oxy-journey/)?delete-account/?$ /delete-account.html [L]
   RewriteRule ^index\.html$ - [L]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d

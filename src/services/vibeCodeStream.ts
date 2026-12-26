@@ -13,7 +13,10 @@ export async function decodeVibeCodeStream(response: Response, onChunk?: (chunk:
     if (!value || typeof value !== "object") return;
     if (value.data && typeof value.data === "object") value = { ...value, ...value.data };
     const kind = String(value.type || event).toLowerCase();
-    if (event === "error" || value.error) throw new Error(typeof value.error === "string" ? value.error : value.message || value.text || "Stream failed.");
+    if (event === "error" || value.error) {
+      const error = new Error(typeof value.error === "string" ? value.error : value.message || value.text || "Stream failed.");
+      throw Object.assign(error, { code: typeof value.code === "string" ? value.code : undefined });
+    }
     const metadata: StreamResult = {};
     for (const key of ["sessionId", "loginRequired", "chatWindowUrl", "status"] as const) {
       if (value[key] !== undefined) Object.assign(metadata, { [key]: value[key] });

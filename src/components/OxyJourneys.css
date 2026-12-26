@@ -2123,6 +2123,11 @@
 
 /* Sidebar footer with partner chats, profile card and popover menu */
 .oxj-sidebar-footer{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-top:1px solid #edf0f5;background:#f9fafc;margin-top:auto;position:relative}
+.oxj-profile-footer-row{display:flex;align-items:stretch;gap:8px;width:100%}
+.oxj-profile-footer-row .app-language-button{flex:0 0 auto;min-width:82px;min-height:52px;padding:7px 10px;border-radius:13px}
+.oxj-profile-footer-row .oxj-profile{flex:1;min-width:0}
+.oxj-rail-profile-wrapper>.app-language-button{width:58px;min-height:34px;padding:5px 5px;margin:0 auto 8px;border-radius:11px;font-size:10px}
+.oxj-rail-profile-wrapper>.app-language-button span{display:none}
 .oxj-sidebar-footer .oxj-partner-chats-link{margin:0;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border:1px solid #e8dff4;border-radius:12px;color:#7851a3;font-size:12px;font-weight:650;text-decoration:none;background:#faf7ff;transition:all .18s ease}
 .oxj-sidebar-footer .oxj-partner-chats-link:hover{background:#f3ecfc;border-color:#d8c8ec}
 
@@ -3634,3 +3639,6 @@ body[data-language="te"] .oxj-sidebar :is(.oxj-mode-tabs button,.oxj-history-mai
   .oxj-app.is-sidebar-resizing .oxj-workspace { transition: none !important; }
 }
 
+
+.oxj-popover-delete{color:#b42336;background:#fff7f7;border-color:#ffe0e3;text-decoration:none}
+.oxj-popover-delete:hover{color:#991b2b;background:#fff0f1;border-color:#fecdd3}

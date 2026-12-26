@@ -1,7 +1,9 @@
 import { lazy, Suspense, useState, useEffect } from "react";
 import { VIBE_CODE_STORAGE } from "./services/vibeCodeApi";
 import HomeLanding from "./components/HomeLanding";
+import GoldLanding from "./components/GoldLanding";
 import { LanguageProvider, LegacyUiTranslator } from "./i18n/LanguageContext";
+const GoldPosts = lazy(() => import("./components/GoldPosts"));
 const BusinessCardPage = lazy(() => import("./components/BusinessCardPage"));
 const SessionChatPage = lazy(() => import("./components/SessionChatPage"));
 
@@ -21,6 +23,13 @@ function AppRoutes() {
   const [path, setPath] = useState(window.location.pathname);
   const [chatStart, setChatStart] = useState(null);
   usePathListener(setPath);
+  useEffect(() => {
+    if (path === "/home" || path === "/home/") {
+      window.history.replaceState({}, "", "/");
+      setPath("/");
+    }
+  }, [path]);
+
 
   // Home page -> chat. A new intent (profession, typed request or life stage) begins a fresh
   // conversation; the plain "AI Assistant" button resumes the current one.
@@ -54,14 +63,16 @@ function AppRoutes() {
     setPath(to);
     window.scrollTo({ top: 0 });
   }
+  if (/^\/post\/?$/.test(path)) return <GoldPosts />;
   if (/^\/business-card\/?$/.test(path)) return <BusinessCardPage onBack={() => goTo("/")} onAssistant={() => openChat()} />;
-  if (path === "/" || path === "") return <HomeLanding onStart={openChat} onBusinessCard={() => goTo("/business-card")} />;
+  if (path === "/legacy-home" || path === "/legacy-home/") return <HomeLanding onStart={openChat} onBusinessCard={() => goTo("/business-card")} />;
+  if (path === "/" || path === "" || path === "/home" || path === "/home/") return <GoldLanding onHome={() => { if (path !== "/") goTo("/"); }} onStart={openChat} onBusinessCard={() => goTo("/business-card")} />;
   return <JourneyHome start={chatStart} />;
 }
 
 function usePathListener(setPath) {
   useEffect(() => {
-    const onPopState = () => setPath(window.location.pathname);
+    const onPopState = () => setPath(window.location.pathname);   
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, [setPath]);

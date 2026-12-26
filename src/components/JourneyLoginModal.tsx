@@ -62,6 +62,7 @@ export default function JourneyLoginModal({
 }: JourneyLoginModalProps) {
   const [method, setMethod] = useState<JourneyOtpMethod>("whatsapp");
   const [phone, setPhone] = useState("+91");
+  const [userName, setUserName] = useState(() => localStorage.getItem("userName") || "");
   const [otp, setOtp] = useState("");
   const [otpMeta, setOtpMeta] = useState<OtpMeta | null>(null);
   const [loading, setLoading] = useState(false);
@@ -116,6 +117,7 @@ export default function JourneyLoginModal({
   const validPhone = /^\d{7,15}$/.test(phoneData.phoneNumber);
 
   async function sendOtp() {
+    if (!userName.trim()) { setError("Please enter your name."); return; }
     if (!validPhone || loading) {
       setError("Enter a valid mobile number with country code.");
       return;
@@ -206,6 +208,7 @@ export default function JourneyLoginModal({
       if (response.refreshToken) {
         localStorage.setItem("refreshToken", response.refreshToken);
       }
+      localStorage.setItem("userName", userName.trim());
       localStorage.setItem("userId", response.userId);
       localStorage.setItem("userMobile", phoneData.phoneNumber);
       localStorage.setItem(
@@ -270,11 +273,10 @@ export default function JourneyLoginModal({
 
         <div className="oxj-login-content">
           <div className="oxj-login-copy">
-            <span className="oxj-login-kicker">YOUR CHAT IS SAFE</span>
-            <h2 id="oxj-login-title">Login to keep this journey going</h2>
+            <span className="oxj-login-kicker">WELCOME TO OXYJOURNEYS</span>
+            <h2 id="oxj-login-title">Sign in to your journey</h2>
             <p>
-              You’ve reached the free chat limit. Verify your number here and
-              continue in the same conversation — no page change, no restart.
+              Enter your name and verify your mobile number to continue with OXYJOURNEYS.
             </p>
           </div>
 
@@ -306,6 +308,10 @@ export default function JourneyLoginModal({
 
           {!otpMeta ? (
             <div className="oxj-login-form">
+              <label htmlFor="oxj-login-name">Your name</label>
+              <div className="oxj-login-inputwrap">
+                <input id="oxj-login-name" value={userName} onChange={event => { setUserName(event.target.value); if (error) setError(""); }} autoComplete="name" placeholder="Enter your full name" maxLength={80} required disabled={loading} />
+              </div>
               <label htmlFor="oxj-login-phone">
                 {method === "whatsapp" ? "WhatsApp number" : "Mobile number"}
               </label>
@@ -328,7 +334,7 @@ export default function JourneyLoginModal({
                 type="button"
                 className="oxj-login-primary"
                 onClick={sendOtp}
-                disabled={!validPhone || loading}
+                disabled={!userName.trim() || !validPhone || loading}
               >
                 {loading ? "Sending OTP…" : `Get OTP via ${method === "whatsapp" ? "WhatsApp" : "SMS"}`}
               </button>
