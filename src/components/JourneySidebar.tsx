@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { LanguageToggle, translateUiText, useLanguage } from "../i18n/LanguageContext";
+import { translateUiText, useLanguage } from "../i18n/LanguageContext";
 import BusinessCardHistory from "./BusinessCardHistory";
 import {
   classificationLabel,
@@ -261,7 +261,7 @@ function Rail({
           </div>
         )}
 
-        <LanguageToggle />
+        
 
         <button
           type="button"
@@ -923,7 +923,7 @@ export default function JourneySidebar({
           )}
 
           <div className="oxj-profile-footer-row">
-            <LanguageToggle />
+            
             <button
               type="button"
               className={`oxj-profile ${profileMenuOpen && isUserLoggedIn ? "is-menu-open" : ""}`}

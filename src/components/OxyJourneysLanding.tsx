@@ -1008,7 +1008,8 @@ const adapter: ChatBoxAdapter = {
         <MobileJourneyHeader
           onOpenMenu={() => setMobileNavOpen(true)}
           activeLabel={activeLabel}
-          onNewChat={newJourney}
+          onNewChat={resetConversation}
+          busy={loading}
         />
 
         <ChatBox

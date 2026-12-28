@@ -363,3 +363,67 @@ html:has(.gold-page)::-webkit-scrollbar-thumb:hover, .gold-page *::-webkit-scrol
 .gold-page .gold-header .gold-brand{width:195px}
 @media(max-height:760px) and (min-width:901px){.gold-page .gold-header{min-height:72px;padding-top:8px;padding-bottom:8px}.gold-page .gold-header .gold-brand{width:160px}}
 @media(max-width:900px){.gold-page .gold-header{display:flex;flex-wrap:wrap;justify-content:space-between;min-height:100px;padding:8px 16px;gap:8px}.gold-page .gold-header .gold-brand{width:160px}.gold-page .gold-header nav{order:3;width:100%;justify-content:space-between;gap:12px;overflow-x:auto}.gold-page .gold-header nav a,.gold-page .gold-header nav button{font-size:13px}.gold-page .gold-signin{max-width:180px;padding:8px 12px}}
+
+/* Let content determine the page height; short screens must remain scrollable. */
+.gold-page.is-landing{height:auto;min-height:100dvh;overflow:visible;grid-template-rows:auto minmax(min-content,1fr) auto}
+.is-landing>main,.is-landing .gold-hero{height:auto}
+.gold-hero-copy{min-width:0}
+.gold-page .gold-header nav{min-width:0}
+@media(max-width:1100px){
+  .gold-page .gold-header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:12px 20px}
+  .gold-page .gold-header nav{order:3;display:flex;flex-wrap:wrap;width:100%;justify-content:center;gap:4px 20px;overflow:visible}
+  .gold-page .gold-header nav a,.gold-page .gold-header nav button{display:inline-flex;align-items:center;min-height:44px;padding:8px 0}
+  .gold-header-actions{flex-wrap:wrap;max-width:100%}
+}
+@media(max-width:900px){
+  .gold-page{--edge:clamp(16px,4vw,32px)}
+  .is-landing .gold-hero{grid-template-rows:auto auto}
+  .is-landing .gold-hero-copy{padding:28px var(--edge) 32px;gap:0}
+  .is-landing .gold-hero-copy .gold-sponsor{width:min(300px,85%);margin-bottom:8px}
+  .is-landing .gold-offer-link{width:min(400px,100%)}
+  .is-landing .gold-hero-copy .gold-offer-link .gold-offer{width:100%;max-height:none;scale:1;margin:0}
+  .is-landing .gold-hero h1{font-size:clamp(38px,8vw,68px);white-space:normal;overflow-wrap:anywhere;letter-spacing:-1px;line-height:1.12;margin-top:24px}
+  .is-landing .gold-hero h1>span{display:block}
+  .is-landing .gold-underline{height:12px;margin-top:8px}
+  .is-landing .gold-lead{font-size:clamp(19px,3vw,25px);margin:16px 0 22px}
+  .is-landing .gold-actions{width:100%;gap:12px}
+  .is-landing .gold-primary,.is-landing .gold-secondary{min-height:48px;max-width:100%;padding:10px 16px;font-size:16px;gap:10px}
+  .is-landing .gold-primary>span{width:30px;height:30px;flex-shrink:0}
+  .is-landing .gold-steps{width:100%;max-width:440px;margin-top:26px;gap:8px}
+  .is-landing .gold-steps li{flex:1;min-width:0;font-size:12px;gap:8px}
+  .is-landing .gold-steps i{width:36px;height:36px}
+  .is-landing .gold-steps i svg{width:17px;height:17px}
+  .is-landing .gold-art{height:clamp(360px,80vw,560px);margin:0}
+  .gold-page.is-landing .gold-memory{left:16px;right:16px;bottom:16px;width:auto;padding:14px 16px;gap:6px}
+  .is-landing .gold-memory strong{font-size:18px;min-height:0}
+  .is-landing .gold-memory-label{font-size:11px}
+  .is-landing .gold-memory-link{font-size:14px}
+  .gold-page .gold-match{min-height:0;padding:12px var(--edge);gap:0}
+  .gold-match-title{display:none}
+  .gold-match-links{flex-wrap:wrap;gap:4px;overflow:visible}
+  .gold-match-links button{flex:1 1 200px;min-height:44px;white-space:normal;padding:10px;justify-content:flex-start}
+  .gold-match-links button:after{bottom:4px}
+  .gold-upload{max-height:calc(100dvh - 32px)}
+}
+@media(max-width:480px){
+  .gold-page .gold-header{padding:12px 16px;gap:12px}
+  .gold-page .gold-header .gold-brand{width:148px}
+  .gold-header-actions{width:100%;justify-content:space-between;gap:8px}
+  .gold-page .gold-header nav{justify-content:flex-start;gap:4px 18px}
+  .gold-page .gold-signin{max-width:170px;min-height:44px}
+  .gold-header-actions .app-language-button{min-height:44px}
+}
+
+/* Share the full mobile row evenly without separating Privacy Policy. */
+@media(max-width:600px){
+  .gold-page .gold-header nav{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.6fr);
+    width:100%;gap:4px;align-items:stretch;justify-content:stretch;
+  }
+  .gold-page .gold-header nav a,.gold-page .gold-header nav button{
+    display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;
+    margin:0;padding:8px 2px;font-size:clamp(11px,3vw,13px);line-height:1.4;text-align:center;
+    white-space:normal;overflow-wrap:anywhere;
+  }
+  .gold-page .gold-header nav a:after,.gold-page .gold-header nav button:after{left:8px;right:8px;bottom:2px}
+}

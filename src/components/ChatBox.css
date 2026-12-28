@@ -1852,3 +1852,14 @@ body[data-language="te"] .cb-root .cb-composer textarea { padding-top: 12px; pad
     background-position: 0 0, 50% 50%;
   }
 }
+
+/* A shared phone/tablet composer geometry, including iPad mini portrait. */
+@media(max-width:1023px){
+  .oxj-workspace .cb-root .cb-composer-shell{width:min(920px,100%);padding:10px clamp(12px,3vw,28px) max(12px,env(safe-area-inset-bottom))}
+  .oxj-workspace .cb-root .cb-composer{align-items:center;min-height:64px;padding:7px 8px;gap:8px;border-radius:22px}
+  .oxj-workspace .cb-root .cb-composer textarea{flex:1 1 0;min-width:0;min-height:44px;max-height:150px;margin:0;padding:10px 4px;font-size:16px;line-height:24px}
+  .oxj-workspace .cb-composer-spark{display:none}
+  .oxj-workspace .cb-root .cb-mic,.oxj-workspace .cb-root .cb-send{flex:0 0 44px;width:44px;height:44px;margin:0;align-self:center;display:grid;place-items:center}
+  .oxj-workspace .cb-root .cb-helper{display:block;text-align:center;font-size:10px;line-height:1.5}
+  .oxj-workspace .cb-root .cb-helper span:last-child{display:none}
+}

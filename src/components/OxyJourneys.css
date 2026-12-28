@@ -3642,3 +3642,35 @@ body[data-language="te"] .oxj-sidebar :is(.oxj-mode-tabs button,.oxj-history-mai
 
 .oxj-popover-delete{color:#b42336;background:#fff7f7;border-color:#ffe0e3;text-decoration:none}
 .oxj-popover-delete:hover{color:#991b2b;background:#fff0f1;border-color:#fecdd3}
+
+/* Keep navigation available wherever the desktop chat header is hidden. */
+@media(max-width:1023px){
+  .oxj-workspace .oxj-mobile-header{display:flex;flex-wrap:wrap;height:auto;min-height:0;padding:12px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));padding-top:calc(12px + env(safe-area-inset-top));gap:10px}
+  .oxj-mobile-header-left{flex:1;min-width:0}
+  .oxj-mobile-header-actions{align-self:center}
+  .oxj-mobile-header .oxj-mobile-menu-btn{width:44px;height:44px;flex:none}
+  .oxj-mobile-header .oxj-mobile-action-btn{display:inline-flex;align-items:center;justify-content:center;width:auto;height:44px;min-height:44px;max-height:none;padding:0 12px;gap:6px;line-height:1.4}
+  .oxj-mobile-header .oxj-mobile-action-btn .oxj-mobile-btn-text{display:inline;line-height:1.4}
+  .oxj-mobile-header .oxj-mobile-action-btn:disabled{opacity:.55;cursor:not-allowed}
+  .oxj-mobile-header>.page-navigation{width:100%;min-width:0;padding:0;margin:0;gap:8px;justify-content:flex-end}
+  .oxj-mobile-header>.page-navigation a{min-height:44px;justify-content:center;font-size:12px}
+  .oxj-workspace>.cb-root{height:auto!important;flex:1 1 0;min-height:0}
+}
+@media(max-width:480px){
+  .oxj-mobile-header>.page-navigation a{flex:1}
+}
+
+/* Match the desktop New Chat action while retaining mobile touch sizing. */
+@media(max-width:1023px){
+  .oxj-mobile-header .oxj-mobile-new-chat-btn{
+    background:#f5efff;color:#7244b0;border:1px solid #d9caf2;border-radius:999px;
+    padding:0 14px;gap:8px;font-size:13.5px;font-weight:700;
+    box-shadow:0 4px 11px rgba(79,70,229,.08);
+    transition:background .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease,transform .2s ease;
+  }
+  .oxj-mobile-header .oxj-mobile-new-chat-btn .oxj-mobile-btn-text{color:inherit;font-size:inherit;font-weight:inherit}
+  .oxj-mobile-header .oxj-mobile-new-chat-btn:hover:not(:disabled){background:#6947c5;border-color:#6947c5;color:#fff;box-shadow:0 6px 16px rgba(90,58,178,.2);transform:translateY(-1px)}
+  .oxj-mobile-header .oxj-mobile-new-chat-btn:active:not(:disabled){transform:none}
+  .oxj-mobile-header .oxj-mobile-new-chat-btn:focus-visible{outline:3px solid #b59bd8;outline-offset:3px}
+}
+@media(prefers-reduced-motion:reduce){.oxj-mobile-header .oxj-mobile-new-chat-btn{transition:none}.oxj-mobile-header .oxj-mobile-new-chat-btn:hover:not(:disabled){transform:none}}
