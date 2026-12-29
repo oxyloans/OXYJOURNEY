@@ -35,6 +35,7 @@ import {
   VIBE_CODE_STORAGE,
 } from "../services/vibeCodeApi";
 import "./OxyJourneys.css";
+import { useLanguage } from "../i18n/LanguageContext";
 
 function createMessage(
   role: ChatMessage["role"],
@@ -149,6 +150,7 @@ export default function OxyJourneysLanding({
   initialPrompt,
   initialSidebarExpanded = true,
 }: LandingProps) {
+  const { language, isTelugu } = useLanguage();
   const [mode, setMode] = useState<JourneyMode>(initialMode);
   const [stageId, setStageId] = useState(() => {
     const savedStageId = initialStageId || localStorage.getItem(VIBE_CODE_STORAGE.lifeStageId) || "";
@@ -749,6 +751,7 @@ export default function OxyJourneysLanding({
     try {
       if (!onSearch) throw new Error("Chat API is not configured");
       const result = await onSearch(query, chatContext || undefined, sessionId || null, {
+        language,
         signal: controller.signal,
         onChunk: chunk => { streamed = true; onChunk(chunk); },
         onMetadata: metadata => {
@@ -766,7 +769,7 @@ export default function OxyJourneysLanding({
         onChunk(result.reply);
       }
       if (result.loginRequired) {
-        onChunk(streamed || result.reply ? "" : "Please sign in to continue this conversation.");
+        onChunk(streamed || result.reply ? "" : isTelugu ? "ఈ సంభాషణను కొనసాగించడానికి లాగిన్ అవ్వండి." : "Please sign in to continue this conversation.");
         // Remember the unanswered prompt so it is re-sent automatically after login.
         pendingPrompt.current = query;
         pendingReplace.current = true;

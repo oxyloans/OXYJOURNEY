@@ -88,7 +88,6 @@
 /* Memory prompt card, kept low and to the left so it stays clear of faces */
 .gold-page .gold-memory{position:absolute;z-index:3;left:-2%;bottom:6%;display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:min(290px,42%);padding:16px 20px;border:1px solid #fff3d2;border-radius:18px;background:#fffaf0ee;backdrop-filter:blur(10px);color:var(--ink);text-align:left;box-shadow:0 18px 40px #4a2b1240;transition:transform .3s var(--ease),box-shadow .3s}
 .gold-page .gold-memory:hover{transform:translateY(-5px);box-shadow:0 24px 48px #4a2b1255}
-.gold-memory-label{font-size:10.5px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#9a650c}
 .gold-memory strong{min-height:2.7em;font:400 19px/1.35 var(--serif)}
 .gold-memory-link{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#8a5205}
 
@@ -328,7 +327,7 @@ html:has(.gold-page)::-webkit-scrollbar-thumb:hover, .gold-page *::-webkit-scrol
   .is-landing .gold-art{height:100%;margin:0}
   .is-landing .gold-memory{padding:5px 10px;gap:2px;left:auto;right:8px;bottom:6px;width:min(200px,48%)}
   .is-landing .gold-memory strong{font-size:11px;min-height:0}
-  .is-landing .gold-memory-label,.is-landing .gold-memory-link{font-size:8px}
+  .is-landing .gold-memory-link{font-size:8px}
   .is-landing .gold-match{min-height:44px}
 }
 /* Enlarge the offer artwork without changing the layout size */
@@ -396,7 +395,6 @@ html:has(.gold-page)::-webkit-scrollbar-thumb:hover, .gold-page *::-webkit-scrol
   .is-landing .gold-art{height:clamp(360px,80vw,560px);margin:0}
   .gold-page.is-landing .gold-memory{left:16px;right:16px;bottom:16px;width:auto;padding:14px 16px;gap:6px}
   .is-landing .gold-memory strong{font-size:18px;min-height:0}
-  .is-landing .gold-memory-label{font-size:11px}
   .is-landing .gold-memory-link{font-size:14px}
   .gold-page .gold-match{min-height:0;padding:12px var(--edge);gap:0}
   .gold-match-title{display:none}

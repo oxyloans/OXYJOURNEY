@@ -436,6 +436,7 @@ export default function ChatBox({
     recognition.interimResults = true;
     const base = input.trim() ? input.trim() + " " : "";
     recognition.onresult = (event: any) => {
+      if (recognitionRef.current !== recognition) return;
       let transcript = "";
       for (let i = 0; i < event.results.length; i++) transcript += event.results[i][0].transcript;
       setInput((base + transcript).slice(0, 4000));
@@ -447,12 +448,13 @@ export default function ChatBox({
       else if (code !== "aborted") setVoiceError(t("Voice input stopped. Please try again.", "వాయిస్ ఇన్‌పుట్ ఆగిపోయింది. మళ్లీ ప్రయత్నించండి."));
     };
     recognition.onend = () => {
+      if (recognitionRef.current !== recognition) return;
       recognitionRef.current = null;
       setListening(false);
       inputRef.current?.focus();
     };
     recognitionRef.current = recognition;
-    try { recognition.start(); setListening(true); } catch { setListening(false); }
+    try { recognition.start(); setListening(true); } catch { recognitionRef.current = null; setListening(false); }
   }
 
   useEffect(() => () => { try { recognitionRef.current?.abort(); } catch { /* ignore */ } }, []);
@@ -510,7 +512,12 @@ export default function ChatBox({
     const message = (messageOverride ?? input).trim();
     if (!message || sending || busy || !activeConversation) return;
     if (onBeforeSend && !onBeforeSend(message)) { setInput(message); return; }
-    if (recognitionRef.current) { try { recognitionRef.current.abort(); } catch { /* ignore */ } }
+    if (recognitionRef.current) {
+      const activeRecognition = recognitionRef.current;
+      recognitionRef.current = null;
+      try { activeRecognition.abort(); } catch { /* already stopped */ }
+      setListening(false);
+    }
 
     const conversationId = activeConversation.id;
     const selectedAttachments = attachments;
@@ -611,7 +618,7 @@ export default function ChatBox({
           ? t("Could not reach the chat service. Check your connection and try again.", "చాట్ సేవను చేరుకోలేకపోయాం. మీ ఇంటర్నెట్ కనెక్షన్‌ను చూసి మళ్లీ ప్రయత్నించండి.")
           : error instanceof Error && error.name === "AbortError"
             ? t("The response was interrupted. Please try again.", "సమాధానం మధ్యలో ఆగిపోయింది. దయచేసి మళ్లీ ప్రయత్నించండి.")
-            : detail;
+            : isTelugu ? t("Unable to complete the response. Please try again.", "సమాధానాన్ని పూర్తి చేయలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.") : detail;
       setSendError(explanation);
       setInput(current => current || message);
       updateConversationMessages(conversationId, (messages) =>
@@ -742,8 +749,8 @@ export default function ChatBox({
       {features.conversationList && (
         <aside className={`cb-conversations ${showConversationList ? "open" : ""}`}>
           <div className="cb-conversations-head">
-            <strong>Conversations</strong>
-            <button type="button" onClick={() => setShowConversationList(false)} aria-label="Close conversations">×</button>
+            <strong>{t("Conversations", "సంభాషణలు")}</strong>
+            <button type="button" onClick={() => setShowConversationList(false)} aria-label={t("Close conversations", "సంభాషణలు మూసివేయండి")}>×</button>
           </div>
           <div className="cb-conversations-list">
             {conversations.map((conversation) => (
@@ -756,8 +763,8 @@ export default function ChatBox({
                   setShowConversationList(false);
                 }}
               >
-                <span>{conversation.title}</span>
-                <small>{conversation.subtitle || `${conversation.messages.length} messages`}</small>
+                <span>{isTelugu ? translateUiText(conversation.title) : conversation.title}</span>
+                <small>{conversation.subtitle ? (isTelugu ? translateUiText(conversation.subtitle) : conversation.subtitle) : t(`${conversation.messages.length} messages`, `${conversation.messages.length} సందేశాలు`)}</small>
               </button>
             ))}
           </div>
@@ -773,7 +780,7 @@ export default function ChatBox({
                   className="cb-header-list"
                   type="button"
                   onClick={() => setShowConversationList((value) => !value)}
-                  aria-label="Open conversations"
+                  aria-label={t("Open conversations", "సంభాషణలు తెరవండి")}
                 >
                   ☰
                 </button>
@@ -782,8 +789,8 @@ export default function ChatBox({
                 <svg viewBox="0 0 24 24" fill="none"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg>
               </span>
               <div>
-                <strong>{headerTitle || activeConversation?.title || "OXYJOURNEYS"}</strong>
-                <span className="cb-header-subtitle">{headerSubtitle || activeConversation?.subtitle || membersLabel}</span>
+                <strong>{isTelugu ? translateUiText(headerTitle || activeConversation?.title || "OXYJOURNEYS") : headerTitle || activeConversation?.title || "OXYJOURNEYS"}</strong>
+                <span className="cb-header-subtitle">{isTelugu ? translateUiText(headerSubtitle || activeConversation?.subtitle || membersLabel) : headerSubtitle || activeConversation?.subtitle || membersLabel}</span>
               </div>
             </div>
             {headerAction}
@@ -804,11 +811,11 @@ export default function ChatBox({
                 <h1 className="cb-hero-title">
                   <span className="cb-hero-highlight">{fullWelcomeText}</span>
                 </h1>
-                <p className="cb-hero-subtitle">Choose a helpful starting point, or describe what you need in your own words.</p>
+                <p className="cb-hero-subtitle">{t("Choose a helpful starting point, or describe what you need in your own words.", "ప్రారంభించడానికి ఒక అంశాన్ని ఎంచుకోండి లేదా మీకు కావలసినది మీ మాటల్లో వివరించండి.")}</p>
               </div>
 
               {features.suggestions && suggestions && suggestions.length > 0 && (
-                <div className="cb-hero-grid" role="group" aria-label="Suggested questions">
+                <div className="cb-hero-grid" role="group" aria-label={t("Suggested questions", "సూచించిన ప్రశ్నలు")}>
                   {Array.from(new Set(suggestions)).slice(0, 4).map((suggestion, index) => (
                     <button
                       type="button"
@@ -826,7 +833,7 @@ export default function ChatBox({
                       }}
                     >
                       <span className="cb-hero-card-copy">
-                        <small>{index === 0 ? "Popular starting point" : "Suggested prompt"}</small>
+                        <small>{index === 0 ? t("Popular starting point", "ప్రాచుర్యం పొందిన అంశం") : t("Suggested prompt", "సూచించిన ప్రశ్న")}</small>
                         <span className="cb-hero-card-text">{isTelugu ? translatePrefill(suggestion) : suggestion}</span>
                       </span>
                       <span className="cb-hero-card-icon" aria-hidden="true">
@@ -928,7 +935,7 @@ export default function ChatBox({
         </div>
 
         <div className="cb-composer-shell">
-          {sendError && <div className="cb-send-error" role="alert"><span>{sendError}</span><button type="button" onClick={() => { setSendError(""); inputRef.current?.focus(); }} aria-label="Dismiss response error">×</button></div>}
+          {sendError && <div className="cb-send-error" role="alert"><span>{sendError}</span><button type="button" onClick={() => { setSendError(""); inputRef.current?.focus(); }} aria-label={t("Dismiss response error", "సమాధాన లోపాన్ని మూసివేయండి")}>×</button></div>}
           {!!attachments.length && (
             <div className="cb-attachment-chips">
               {attachments.map((file) => (
@@ -937,7 +944,7 @@ export default function ChatBox({
                   <small>{fileSize(file.size)}</small>
                   <button
                     type="button"
-                    aria-label={`Remove ${file.name}`}
+                    aria-label={t(`Remove ${file.name}`, `${file.name} తొలగించండి`)}
                     onClick={() => setAttachments((current) => current.filter((item) => item.id !== file.id))}
                   >
                     ×
@@ -975,8 +982,8 @@ export default function ChatBox({
                   type="button"
                   className="cb-attach"
                   onClick={() => fileInputRef.current?.click()}
-                  aria-label="Attach files"
-                  title="Attach files"
+                  aria-label={t("Attach files", "ఫైళ్లు జోడించండి")}
+                  title={t("Attach files", "ఫైళ్లు జోడించండి")}
                 >
                   +
                 </button>
@@ -1016,7 +1023,7 @@ export default function ChatBox({
               </button>
             )}
 
-            <button className="cb-send" type="submit" disabled={!input.trim() || isBusy} aria-label="Send message">
+            <button className="cb-send" type="submit" disabled={!input.trim() || isBusy} aria-label={t("Send message", "సందేశం పంపండి")}>
               {isBusy ? (
                 <span className="cb-spinner" />
               ) : (
@@ -1029,8 +1036,8 @@ export default function ChatBox({
 
           {features.helperText && (
             <div className="cb-helper">
-              <span>{helperText}</span>
-              <span>Enter to send · Shift + Enter for new line</span>
+              <span>{isTelugu ? translateUiText(helperText) : helperText}</span>
+              <span>{t("Enter to send · Shift + Enter for new line", "పంపడానికి Enter · కొత్త పంక్తికి Shift + Enter")}</span>
             </div>
           )}
         </div>

@@ -83,8 +83,13 @@
 .ga .ga-send{display:grid;flex:none;place-items:center;width:40px;height:40px;border-radius:50%;background:#b7832a;color:#fff;box-shadow:none;transition:background .2s,transform .2s}
 .ga .ga-voice{display:grid;flex:none;place-items:center;width:40px;height:40px;border:1px solid #d9c597;border-radius:50%;background:#fff7e5;color:#7d561a;transition:background .2s,border-color .2s,transform .2s}
 .ga .ga-voice:hover{background:#fbe9b4;border-color:#b7832a;transform:translateY(-1px)}
-.ga .ga-voice.is-listening{background:#fff0f5;border-color:#d42c62;color:#d42c62;box-shadow:0 0 0 4px #d42c6222;animation:gaVoicePulse 1.2s ease-in-out infinite}
-@keyframes gaVoicePulse{50%{transform:scale(1.06)}}
+.ga .ga-voice-lang{font-size:12px;font-weight:700}
+.ga-voice-bar{display:flex;flex:1;align-items:center;gap:12px;min-width:0;min-height:40px;margin-left:-10px}
+.ga-wave{display:flex;flex:none;height:40px;align-items:center;gap:3px}
+.ga-wave i{width:3px;height:8px;border-radius:99px;background:var(--gold);animation:gaWave .9s ease-in-out infinite}
+.ga-wave i:nth-child(2){animation-delay:.15s}.ga-wave i:nth-child(3){animation-delay:.3s}.ga-wave i:nth-child(4){animation-delay:.45s}.ga-wave i:nth-child(5){animation-delay:.6s}
+@keyframes gaWave{50%{height:24px}}
+.ga .ga-voice-text{flex:1;min-width:0;max-height:72px;overflow-y:auto;align-self:center;font-size:16px;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
 .ga .ga-send:not(:disabled):hover{background:#936416;transform:translateY(-1px)}
 .ga .ga-send:not(:disabled):active{transform:scale(.94)}
 .ga .ga-send:disabled{background:#e9dfc8;color:#a69779;box-shadow:none;cursor:default}

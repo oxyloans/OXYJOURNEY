@@ -129,6 +129,7 @@ async function apiFetch<T>(
 
 export type JourneyIdentity = { userId: string; userMobile: string; accessToken?: string | null };
 export type VibeCodeStreamOptions = {
+  language?: "en" | "te";
   onChunk?: (chunk: string) => void;
   onReplace?: (text: string) => void;
   onMetadata?: (metadata: VibeCodeMessageResponse) => void;
@@ -163,7 +164,7 @@ export async function sendVibeCodeMessage(
       ...contextToCategory(context),
       message: message.trim(),
       sessionId: sessionId || "",
-      preferredLanguage: document.documentElement.lang === "en" ? "en" : "te",
+      preferredLanguage: options.language ?? (document.documentElement.lang === "te" ? "te" : "en"),
       // Guest prompts omit both fields. Authenticated prompts include both.
       ...(identity ? { userId: identity.userId, userMobile: identity.userMobile } : {}),
     }),

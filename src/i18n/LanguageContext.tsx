@@ -30,8 +30,8 @@ const exact: Record<string, string> = {
   "Save this chat before starting a new one?": "కొత్త చాట్ ప్రారంభించే ముందు ఈ చాట్‌ను సేవ్ చేయాలా?", "Continue story": "కథను కొనసాగించండి", "Discard and start new": "వదిలి కొత్తది ప్రారంభించండి", "Saving…": "సేవ్ చేస్తోంది…", "Save chat and start new": "చాట్‌ను సేవ్ చేసి కొత్తది ప్రారంభించండి",
   "Stories": "కథలు", "Posts": "పోస్టులు", "Privacy Policy": "గోప్యతా విధానం", "Sign In": "లాగిన్", "My account": "నా ఖాతా", "Log out": "లాగ్ అవుట్",
   "Sponsored by": "స్పాన్సర్ చేసినవారు", "Share Your": "మీ", "Gold Story": "బంగారు కథ", "How Gold Helped You In Life?": "జీవితంలో బంగారం మీకు ఎలా సహాయపడింది?",
-  "Share My Story": "నా కథను పంచుకోండి", "Read Stories": "కథలు చదవండి", "Write your memory": "మీ జ్ఞాపకాన్ని రాయండి", "Add photo": "ఫోటో జోడించండి", "See it in posts": "పోస్టుల్లో చూడండి",
-  "Do you remember?": "మీకు గుర్తుందా?", "Tell this story": "ఈ కథ చెప్పండి", "Our Matchmaking Engine": "మా మ్యాచ్‌మేకింగ్ ఇంజిన్",
+  "Share My Story": "మీ కథను పంచుకోండి", "Read Stories": "కథలు చదవండి", "Write your memory": "మీ జ్ఞాపకాన్ని రాయండి", "Add photo": "ఫోటో జోడించండి", "See it in posts": "పోస్టుల్లో చూడండి",
+  "Do you remember?": "మీకు గుర్తుందా?", "Tell this story": "మీ కథను చెప్పండి", "Our Matchmaking Engine": "మా మ్యాచ్‌మేకింగ్ ఇంజిన్",
   "DO YOU REMEMBER?": "మీకు గుర్తుందా?", "Which piece of gold would you never part with?": "మీరు ఎప్పటికీ వదులుకోలేని బంగారం ఏది?", "The gold I would never part with": "నేను ఎప్పటికీ వదులుకోని బంగారం",
   "Did gold ever help your family through a hard time?": "కష్ట సమయంలో బంగారం మీ కుటుంబానికి ఎప్పుడైనా సహాయపడిందా?", "When gold helped my family": "బంగారం నా కుటుంబానికి సహాయం చేసినప్పుడు",
   "Who gave you your very first gold gift?": "మీకు మొదటి బంగారు బహుమతిని ఎవరు ఇచ్చారు?", "My first gold gift": "నా మొదటి బంగారు బహుమతి",
@@ -460,7 +460,10 @@ const legacyTextState = new WeakMap<Text, { source: string; translated: string }
 const legacyAttributeState = new WeakMap<Element, Map<string, { source: string; translated: string }>>();
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<AppLanguage>("en");
+  const [language, setLanguageState] = useState<AppLanguage>(() => {
+    try { return window.localStorage.getItem(LANGUAGE_KEY) === "te" ? "te" : "en"; }
+    catch { return "en"; }
+  });
   const setLanguage = (next: AppLanguage) => {
     try { window.localStorage.setItem(LANGUAGE_KEY, next); } catch { /* unavailable */ }
     setLanguageState(next);

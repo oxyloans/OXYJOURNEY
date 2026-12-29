@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type DragEvent, type FormEvent, type PointerEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type DragEvent, type FormEvent, type PointerEvent } from "react";
 import { ArrowLeft, ArrowUp, Check, House, ImagePlus, Images, Menu, Mic, PanelLeftClose, PanelLeftOpen, Search, SquarePen, X } from "lucide-react";
 import { ApiError, getJourneyIdentity, getUserSessions, getGoldSessionHistory, type UserSessionSummary, getVibeCodeHistory, historyToChatMessages, sendGoldStoryMessage, STREAM_API_ROOT } from "../services/vibeCodeApi";
 import { LOGO } from "../data/journeyData";
@@ -12,9 +12,156 @@ import { translatePrefill, useLanguage } from "../i18n/LanguageContext";
 
 type Post = { id: string; userId: string; title: string; body: string; photo: string; sessionId?: string; chatHistory?: string; createdAt: string | number[] };
 
+// ---------- Voice input (browser speech recognition, no backend) ----------
 const SpeechRecognitionCtor = typeof window === "undefined"
   ? null
   : (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition || null;
+
+type VoiceLanguage = "te-IN" | "en-IN";
+type VoiceError = "denied" | "no-mic" | "network" | "language" | "no-speech" | "failed";
+type Take = {
+  engine: any;
+  done: string; // text from earlier recognition sessions
+  current: string; // text from the running session, including words not yet final
+  stopping: boolean;
+  networkFailures: number;
+  restart?: number;
+  fallback?: number;
+  limit?: number;
+};
+
+const VOICE_MESSAGES: Record<VoiceError, [string, string]> = {
+  denied: ["Allow microphone access in your browser settings, then try again.", "బ్రౌజర్ సెట్టింగ్స్‌లో మైక్రోఫోన్ అనుమతి ఇచ్చి, మళ్లీ ప్రయత్నించండి."],
+  "no-mic": ["No microphone was found.", "మైక్రోఫోన్ కనబడలేదు."],
+  network: ["Voice input needs a stable internet connection. Please try again.", "వాయిస్ ఇన్‌పుట్‌కు స్థిరమైన ఇంటర్నెట్ అవసరం. మళ్లీ ప్రయత్నించండి."],
+  language: ["This browser does not support voice input in this language.", "ఈ బ్రౌజర్ ఈ భాషలో వాయిస్ ఇన్‌పుట్‌కు మద్దతు ఇవ్వదు."],
+  "no-speech": ["We couldn't hear any words. Move closer to the mic and try again.", "మాటలు వినబడలేదు. మైక్‌కు దగ్గరగా మాట్లాడి, మళ్లీ ప్రయత్నించండి."],
+  failed: ["Voice input could not start. Please try again.", "మైక్రోఫోన్‌ను ఉపయోగించలేకపోయాం. మళ్లీ ప్రయత్నించండి."],
+};
+const joinWords = (...parts: string[]) => parts.map(part => part.trim()).filter(Boolean).join(" ");
+
+function useVoiceInput(onText: (text: string) => void) {
+  const [listening, setListening] = useState(false);
+  const [transcript, setTranscript] = useState("");
+  const [error, setError] = useState<VoiceError | null>(null);
+  const takeRef = useRef<Take | null>(null);
+  const onTextRef = useRef(onText);
+  onTextRef.current = onText;
+
+  const finish = useCallback((take: Take, keep: boolean) => {
+    if (takeRef.current !== take) return;
+    takeRef.current = null;
+    window.clearTimeout(take.restart);
+    window.clearTimeout(take.fallback);
+    window.clearTimeout(take.limit);
+    const engine = take.engine;
+    if (engine) {
+      engine.onresult = engine.onerror = engine.onend = null;
+      try { engine.abort(); } catch { /* already stopped */ }
+    }
+    setListening(false);
+    setTranscript("");
+    if (!keep) return;
+    const text = joinWords(take.done, take.current);
+    if (text) onTextRef.current(text);
+    else setError(previous => previous ?? "no-speech");
+  }, []);
+
+  const cancel = useCallback(() => {
+    if (takeRef.current) finish(takeRef.current, false);
+    setError(null);
+  }, [finish]);
+
+  const confirm = useCallback(() => {
+    const take = takeRef.current;
+    if (!take || take.stopping) return;
+    take.stopping = true;
+    if (!take.engine) { finish(take, true); return; }
+    // stop() lets the browser deliver the last words before onend.
+    try { take.engine.stop(); } catch { finish(take, true); return; }
+    take.fallback = window.setTimeout(() => finish(take, true), 2000);
+  }, [finish]);
+
+  const start = useCallback((language: VoiceLanguage) => {
+    if (!SpeechRecognitionCtor) return;
+    cancel();
+    const take: Take = { engine: null, done: "", current: "", stopping: false, networkFailures: 0 };
+    takeRef.current = take;
+    setListening(true);
+
+    // Browsers end a session after silence or noise, so a new one is opened until the user finishes.
+    const listen = () => {
+      const engine = new SpeechRecognitionCtor();
+      take.engine = engine;
+      engine.lang = language;
+      engine.continuous = true;
+      engine.interimResults = true;
+      engine.maxAlternatives = 1;
+      engine.onresult = (event: any) => {
+        const finals: string[] = [];
+        let interim = "";
+        // Rebuild from the full result list so that no phrase is added twice.
+        for (let index = 0; index < event.results.length; index += 1) {
+          const result = event.results[index];
+          const text = (result[0]?.transcript || "").trim();
+          if (!text) continue;
+          if (!result.isFinal) { interim = joinWords(interim, text); continue; }
+          // Android Chrome can repeat a phrase as a longer "final" result.
+          const last = finals[finals.length - 1];
+          if (last && /Android/i.test(navigator.userAgent) && text.startsWith(last)) finals[finals.length - 1] = text;
+          else finals.push(text);
+        }
+        take.current = joinWords(...finals, interim);
+        take.networkFailures = 0;
+        setTranscript(joinWords(take.done, take.current));
+      };
+      engine.onerror = (event: any) => {
+        const code = event?.error;
+        if (code === "no-speech" || code === "aborted") return; // onend restarts
+        if (code === "network" && ++take.networkFailures < 3) return;
+        setError(code === "not-allowed" || code === "service-not-allowed" ? "denied"
+          : code === "audio-capture" ? "no-mic"
+          : code === "network" ? "network"
+          : code === "language-not-supported" ? "language" : "failed");
+        take.stopping = true;
+      };
+      engine.onend = () => {
+        // Keep words that were still interim when the session ended.
+        take.done = joinWords(take.done, take.current);
+        take.current = "";
+        take.engine = null;
+        if (take.stopping) finish(take, true);
+        else take.restart = window.setTimeout(listen, 150);
+      };
+      try { engine.start(); } catch { setError("failed"); finish(take, true); }
+    };
+
+    listen();
+    if (takeRef.current === take) take.limit = window.setTimeout(confirm, 180_000);
+  }, [cancel, confirm, finish]);
+
+  useEffect(() => cancel, [cancel]);
+
+  return { listening, transcript, error, start, cancel, confirm };
+}
+
+function VoiceBar({ voice, isTelugu }: { voice: ReturnType<typeof useVoiceInput>; isTelugu: boolean }) {
+  const { cancel } = voice;
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") cancel(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [cancel]);
+
+  return <div className="ga-voice-bar">
+    <button type="button" className="ga-voice" onClick={cancel} aria-label={isTelugu ? "రద్దు చేయండి" : "Cancel voice input"}><X size={19} /></button>
+    <span className="ga-wave" aria-hidden="true"><i /><i /><i /><i /><i /></span>
+    <p className="ga-voice-text" ref={node => { if (node) node.scrollTop = node.scrollHeight; }} aria-live="polite">
+      {voice.transcript || (isTelugu ? "వింటున్నాం… మాట్లాడండి" : "Listening… speak now")}
+    </p>
+    <button type="button" className="ga-send" onClick={voice.confirm} aria-label={isTelugu ? "పూర్తయింది" : "Done speaking"}><Check size={20} /></button>
+  </div>;
+}
 
 const QUESTIONS = [
   { ask: "Which piece of gold is your story about, and who gave it to you?", starters: ["My mother's bangles, given to me ", "My wedding chain, from ", "My first earrings, a gift from "] },
@@ -22,11 +169,13 @@ const QUESTIONS = [
   { ask: "How did you feel at that moment?", starters: ["Even now, when I see it, ", "I felt ", "What it taught me is "] },
   { ask: "What happened next?", starters: ["I remember ", "The person who helped was ", "Looking back, "] },
 ];
-function photoInvitation(answers: string[]): string {
+function photoInvitation(answers: string[], isTelugu = false): string {
   const story = answers.join(" ");
   if (/\b(my|our) daughter\b/i.test(story)) {
+    if (isTelugu) return "ఈ కథలో మీరు, మీ కుమార్తె కలిసి అనుభవించిన భావాలను చూపించే ఫోటోను అప్‌లోడ్ చేయండి—ఆనందం, గర్వం, ఉపశమనం లేదా ఆప్యాయతతో కూడిన క్షణం.";
     return "Please upload a photo that captures the feelings you and your daughter shared in this story—a moment of joy, pride, relief, or togetherness.";
   }
+  if (isTelugu) return "మీ కథలోని భావోద్వేగాలను లేదా అర్థవంతమైన క్షణాన్ని చూపించే ఫోటోను అప్‌లోడ్ చేయండి. ఉదాహరణకు, మీకు ఇష్టమైన వ్యక్తితో గడిపిన సమయం, ఒక వేడుక లేదా ఉపశమనం కలిగిన క్షణం.";
   return "Please upload a photo that captures the emotions or meaningful moment in your story, such as time with a loved one, a celebration, or a moment of relief.";
 }
 // The first question is always fixed. Follow-ups come from the AI, with QUESTIONS as the fallback.
@@ -36,11 +185,11 @@ async function nextQuestion(topic: string, turns: { question: string; answer: st
   const reply = await sendGoldStoryMessage(latest, history, turns.length + 1, sessionId, onSession);
   return reply || QUESTIONS[turns.length]?.ask || "Please tell me more about that moment.";
 }
-const formatDate = (value: string | number[]) => {
+const formatDate = (value: string | number[], isTelugu = false) => {
   const date = Array.isArray(value)
     ? new Date(value[0], value[1] - 1, value[2])
     : new Date(value);
-  return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString(isTelugu ? "te-IN" : "en-IN", { day: "numeric", month: "short", year: "numeric" });
 };
 
 // 3D tilt: writes the pointer position into CSS variables, so React does not re-render.
@@ -94,7 +243,7 @@ async function compressPhoto(file: File): Promise<string> {
 }
 
 export default function GoldPosts() {
-  const { isTelugu } = useLanguage();
+  const { isTelugu, t } = useLanguage();
   const params = new URLSearchParams(location.search);
   const [restored] = useState(() => {
     try {
@@ -138,65 +287,19 @@ export default function GoldPosts() {
   const [chatGeneration, setChatGeneration] = useState(0);
   const initializingSession = useRef(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const recognitionRef = useRef<any>(null);
-  const voiceStopRequested = useRef(false);
-  const answerRef = useRef("");
-  const [listening, setListening] = useState(false);
-  useEffect(() => { answerRef.current = answer; }, [answer]);
-  useEffect(() => () => {
-    voiceStopRequested.current = true;
-    try { recognitionRef.current?.abort(); } catch { /* already stopped */ }
-  }, []);
+  const [voiceLang, setVoiceLang] = useState<VoiceLanguage>(isTelugu ? "te-IN" : "en-IN");
+  useEffect(() => { setVoiceLang(isTelugu ? "te-IN" : "en-IN"); }, [isTelugu]);
+  // The transcript is added to the composer so the user can correct it before sending.
+  const voice = useVoiceInput(text => {
+    setAnswer((previous: string) => [previous.trim(), text].filter(Boolean).join(" ").slice(0, 1500));
+    requestAnimationFrame(() => inputRef.current?.focus());
+  });
+  // Never carry a recording over to another chat or screen.
+  useEffect(() => { voice.cancel(); }, [view, chatGeneration, readyToPost, voice.cancel]);
 
-  function toggleVoiceInput() {
-    if (!SpeechRecognitionCtor) return;
-    if (recognitionRef.current) {
-      voiceStopRequested.current = true;
-      try { recognitionRef.current.stop(); } catch { /* already stopped */ }
-      return;
-    }
-    const engine = new SpeechRecognitionCtor();
-    let base = answerRef.current.trim();
-    let finalTranscript = "";
-    voiceStopRequested.current = false;
-    engine.lang = isTelugu ? "te-IN" : "en-IN";
-    // Keep listening until the user presses the mic again. Only final results
-    // are committed; interim text is replaced on each event to avoid repeats.
-    engine.continuous = true;
-    engine.interimResults = true;
-    engine.maxAlternatives = 1;
-    engine.onstart = () => { recognitionRef.current = engine; setListening(true); };
-    engine.onresult = (event: any) => {
-      let interimTranscript = "";
-      for (let index = event.resultIndex || 0; index < event.results.length; index += 1) {
-        const result = event.results[index];
-        const transcript = result[0]?.transcript || "";
-        if (result.isFinal) finalTranscript += transcript;
-        else interimTranscript = transcript;
-      }
-      const spoken = `${finalTranscript}${interimTranscript}`.trim();
-      const next = `${base}${base && spoken ? " " : ""}${spoken}`.slice(0, 1500);
-      answerRef.current = next;
-      setAnswer(next);
-    };
-    engine.onerror = (event: any) => {
-      if (event?.error !== "no-speech" && event?.error !== "aborted") setError(isTelugu ? "మైక్రోఫోన్‌ను ఉపయోగించలేకపోయాం. మళ్లీ ప్రయత్నించండి." : "Voice input could not start. Please try again.");
-      voiceStopRequested.current = true;
-    };
-    engine.onend = () => {
-      if (!voiceStopRequested.current) {
-        window.setTimeout(() => {
-          if (!voiceStopRequested.current) {
-            try { engine.start(); } catch { /* browser is already restarting */ }
-          }
-        }, 120);
-        return;
-      }
-      recognitionRef.current = null;
-      setListening(false);
-      inputRef.current?.focus();
-    };
-    try { engine.start(); } catch { voiceStopRequested.current = true; }
+  function startVoice() {
+    if (!signedIn || !localStorage.getItem("userId")) { setLoginOpen(true); return; }
+    voice.start(voiceLang);
   }
   useEffect(() => {
     if (!signedIn || !localStorage.getItem("userId") || view !== "chat" || storySessionId.current || initializingSession.current) return;
@@ -291,7 +394,7 @@ export default function GoldPosts() {
     if (!input) return;
     input.style.height = "auto";
     input.style.height = `${Math.min(input.scrollHeight, 160)}px`;
-  }, [answer, view, readyToPost]);
+  }, [answer, view, readyToPost, voice.listening]);
   const step = answers.length;
   const interviewing = !readyToPost;
   const fresh = step === 0;
@@ -511,11 +614,16 @@ export default function GoldPosts() {
     finally { setLoading(false); }
   }
   const composer = <form className="ga-composer" onSubmit={sendAnswer}>
-    <textarea ref={inputRef} aria-label="Your answer" placeholder={fresh ? "Tell me about your gold…" : "Write your answer"} value={answer} maxLength={1500} rows={1}
-      onChange={e => { setAnswer(e.target.value); if (e.target.value.trim() && !signedIn) setLoginOpen(true); }}
-      onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) void sendAnswer(e); }} />
-    {SpeechRecognitionCtor && <button type="button" className={`ga-voice${listening ? " is-listening" : ""}`} onClick={toggleVoiceInput} aria-pressed={listening} aria-label={listening ? "Stop voice input" : "Start voice input"} title={listening ? "Stop recording" : "Speak your answer"}><Mic size={19} /></button>}
-    <button type="submit" className="ga-send" disabled={!answer.trim() || thinking} aria-label="Send answer"><ArrowUp size={20} /></button>
+    {voice.listening ? <VoiceBar voice={voice} isTelugu={voiceLang === "te-IN"} /> : <>
+      <textarea ref={inputRef} aria-label="Your answer" placeholder={fresh ? "Tell me about your gold…" : "Write your answer"} value={answer} maxLength={1500} rows={1}
+        onChange={e => { setAnswer(e.target.value); if (e.target.value.trim() && !signedIn) setLoginOpen(true); }}
+        onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) void sendAnswer(e); }} />
+      {SpeechRecognitionCtor && <>
+        <button type="button" className="ga-voice ga-voice-lang" onClick={() => setVoiceLang(value => value === "te-IN" ? "en-IN" : "te-IN")} aria-label={voiceLang === "te-IN" ? "Voice language: Telugu. Switch to English" : "Voice language: English. Switch to Telugu"} title="Voice language">{voiceLang === "te-IN" ? "తె" : "EN"}</button>
+        <button type="button" className="ga-voice" onClick={startVoice} aria-label="Start voice input" title="Speak your answer"><Mic size={19} /></button>
+      </>}
+      <button type="submit" className="ga-send" disabled={!answer.trim() || thinking} aria-label="Send answer"><ArrowUp size={20} /></button>
+    </>}
   </form>;
 
   const starters = !thinking && interviewing && QUESTIONS[step] && questions[step] === QUESTIONS[step].ask && <div className="ga-ideas">
@@ -570,11 +678,12 @@ export default function GoldPosts() {
           </ol>}
           <div className="ga-question" key={`${step}-${thinking}-${readyToPost}`} ref={latestRef} aria-live="polite">
             {fresh && <h1>Namaste{userName ? `, ${userName}` : ""}</h1>}
-            {readyToPost ? <p>{signedIn ? photoInvitation(answers) : "Sign in to share your gold story with the community."}</p>
+            {readyToPost ? <p>{signedIn ? photoInvitation(answers, isTelugu) : "Sign in to share your gold story with the community."}</p>
               : thinking ? <span className="ga-typing" role="status" aria-label="Thinking"><i /><i /><i /></span>
               : <p>{fresh && topic ? `Let’s talk about “${topic}”. ` : ""}{questions[step]}</p>}
           </div>
           {error && <p role="alert" className="ga-error">{error}</p>}
+          {voice.error && !voice.listening && interviewing && <p role="alert" className="ga-error">{VOICE_MESSAGES[voice.error][voiceLang === "te-IN" ? 1 : 0]}</p>}
           {interviewing ? <>
             {starters}
             {composer}
@@ -599,27 +708,27 @@ export default function GoldPosts() {
         </section>
       </div> : <div className="ga-scroll" ref={feedRef}>
         {selected ? <article className="ga-read">
-          <button type="button" className="ga-back" onClick={() => open("posts")}><ArrowLeft size={16} aria-hidden="true" />All posts</button>
+          <button type="button" className="ga-back" onClick={() => open("posts")}><ArrowLeft size={16} aria-hidden="true" />{t("All posts", "అన్ని పోస్టులు")}</button>
           <div {...tiltable} className="ga-frame"><GoldStoryImage src={selected.photo} alt={selected.title} /></div>
           <h1>{selected.title}</h1>
-          <small>Community story · {formatDate(selected.createdAt)}</small>
-          <p>{displayGoldStory(selected.body)}</p>{selected.userId === localStorage.getItem("userId") && selected.chatHistory && <details><summary>Chat history</summary><p style={{ whiteSpace: "pre-wrap" }}>{selected.chatHistory}</p></details>}
+          <small>{t("Community story", "సమాజ కథ")} · {formatDate(selected.createdAt, isTelugu)}</small>
+          <p>{displayGoldStory(selected.body)}</p>{selected.userId === localStorage.getItem("userId") && selected.chatHistory && <details><summary>{t("Chat history", "చాట్ చరిత్ర")}</summary><p style={{ whiteSpace: "pre-wrap" }}>{selected.chatHistory}</p></details>}
         </article> : <div className="ga-posts">
-          {posted && <p role="status" className="ga-success"><Check size={18} aria-hidden="true" />Your story is posted.</p>}
+          {posted && <p role="status" className="ga-success"><Check size={18} aria-hidden="true" />{t("Your story is posted.", "మీ కథ పోస్ట్ చేయబడింది.")}</p>}
           {error && <p role="alert" className="ga-error">{error}</p>}
-          <h1>Gold Stories from Our Community</h1>
-          {postsError && <p role="alert">{postsError} <button type="button" onClick={() => setHistoryRefresh(value => value + 1)}>Retry</button></p>}
-          <p className="ga-posts-intro">Explore gold stories, memories, and experiences shared by our members.</p>
+          <h1>{t("Gold Stories from Our Community", "మా సమాజంలోని బంగారు కథలు")}</h1>
+          {postsError && <p role="alert">{isTelugu ? "పోస్టులను లోడ్ చేయలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి." : postsError} <button type="button" onClick={() => setHistoryRefresh(value => value + 1)}>{t("Retry", "మళ్లీ ప్రయత్నించండి")}</button></p>}
+          <p className="ga-posts-intro">{t("Explore gold stories, memories, and experiences shared by our members.", "మా సభ్యులు పంచుకున్న బంగారు కథలు, జ్ఞాపకాలు మరియు అనుభవాలను చదవండి.")}</p>
           {posts.length > 0 && <div className="ga-feed-tools">
-            <label className="ga-feed-search"><Search size={18} aria-hidden="true" /><input type="search" aria-label="Search community posts" placeholder="Search stories…" value={query} onChange={e => { setQuery(e.target.value); setPage(1); }} /></label>
-            <p role="status">{matches.length ? `${(currentPage - 1) * pageSize + 1}–${Math.min(currentPage * pageSize, matches.length)} of ${matches.length} posts` : "No matching posts"}</p>
+            <label className="ga-feed-search"><Search size={18} aria-hidden="true" /><input type="search" aria-label={t("Search community posts", "సమాజ కథలను వెతకండి")} placeholder={t("Search stories…", "కథలను వెతకండి…")} value={query} onChange={e => { setQuery(e.target.value); setPage(1); }} /></label>
+            <p role="status">{matches.length ? isTelugu ? `${(currentPage - 1) * pageSize + 1}–${Math.min(currentPage * pageSize, matches.length)} / ${matches.length} పోస్టులు` : `${(currentPage - 1) * pageSize + 1}–${Math.min(currentPage * pageSize, matches.length)} of ${matches.length} posts` : t("No matching posts", "సరిపోలే పోస్టులు లేవు")}</p>
           </div>}
           {posts.length ? <><div className="ga-grid">{visiblePosts.map(post => <button {...tiltable} type="button" className="ga-card" key={post.id} onClick={() => open(post.id)}>
-            <GoldStoryImage src={post.photo} alt="" /><strong>{post.title}</strong><span>{displayGoldStory(post.body)}</span><small>{formatDate(post.createdAt)}</small>
+            <GoldStoryImage src={post.photo} alt="" /><strong>{post.title}</strong><span>{displayGoldStory(post.body)}</span><small>{formatDate(post.createdAt, isTelugu)}</small>
           </button>)}</div>
-          {matches.length === 0 && <div className="ga-empty"><p>No stories match your search.</p><button type="button" className="ga-gold" onClick={() => { setQuery(""); setPage(1); }}>Clear search</button></div>}
-          {pageCount > 1 && <nav className="ga-pagination" aria-label="Post pages"><button type="button" disabled={currentPage === 1} onClick={() => changePage(currentPage - 1)}>Previous</button><span>Page {currentPage} of {pageCount}</span><button type="button" disabled={currentPage === pageCount} onClick={() => changePage(currentPage + 1)}>Next</button></nav>}
-          </> : <div className="ga-empty"><p>No community stories yet. Be the first to share a memory connected to gold.</p><button type="button" className="ga-gold" onClick={() => start()}>Share My Story</button></div>}
+          {matches.length === 0 && <div className="ga-empty"><p>{t("No stories match your search.", "మీ వెతుకులాటకు సరిపోయే కథలు లేవు.")}</p><button type="button" className="ga-gold" onClick={() => { setQuery(""); setPage(1); }}>{t("Clear search", "వెతుకులాటను తొలగించండి")}</button></div>}
+          {pageCount > 1 && <nav className="ga-pagination" aria-label={t("Post pages", "పోస్టుల పేజీలు")}><button type="button" disabled={currentPage === 1} onClick={() => changePage(currentPage - 1)}>{t("Previous", "మునుపటి")}</button><span>{isTelugu ? `పేజీ ${currentPage} / ${pageCount}` : `Page ${currentPage} of ${pageCount}`}</span><button type="button" disabled={currentPage === pageCount} onClick={() => changePage(currentPage + 1)}>{t("Next", "తదుపరి")}</button></nav>}
+          </> : <div className="ga-empty"><p>{t("No community stories yet. Be the first to share a memory connected to gold.", "ఇంకా సమాజ కథలు లేవు. బంగారంతో ముడిపడిన మీ జ్ఞాపకాన్ని ముందుగా పంచుకోండి.")}</p><button type="button" className="ga-gold" onClick={() => start()}>{t("Share My Story", "మీ కథను పంచుకోండి")}</button></div>}
         </div>}
       </div>}
     </main>

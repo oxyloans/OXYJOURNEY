@@ -106,7 +106,6 @@ export default function GoldLanding({ onHome, onStart, onBusinessCard }: Props) 
           <div className="gold-photo"><img src="/gold-mother-daughter.png" alt="A mother gently putting gold bangles on her daughter" /></div>
           <svg className="gold-ribbons" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path className="gold-photo-edge" d={PHOTO_SHAPE} /></svg>
           <button type="button" className="gold-memory" onClick={() => openStory(prompt.title)} onMouseEnter={() => setPromptPaused(true)} onMouseLeave={() => setPromptPaused(false)} onFocus={() => setPromptPaused(true)} onBlur={() => setPromptPaused(false)}>
-            <span className="gold-memory-label">✦ Do you remember?</span>
             <strong key={promptIndex}>{prompt.question}</strong>
             <span className="gold-memory-link">Tell this story <ArrowRight size={15} aria-hidden="true" /></span>
           </button>
