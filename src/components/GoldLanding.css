@@ -56,15 +56,6 @@
 .gold-steps li+li:before{content:"";position:absolute;top:19px;right:calc(50% + 26px);width:calc(100% - 52px);border-top:1px dashed #c89331}
 .gold-steps i{display:grid;place-items:center;width:40px;height:40px;border:1px solid #d9b36a;border-radius:50%;background:#fffaf0;color:#9a650c;box-shadow:0 5px 14px #8a550b1f}
 
-/* Sponsor: the margin offsets the transparent padding inside the logo file */
-.gold-sponsor{width:min(400px,100%);margin-bottom:14px}
-.gold-sponsor>span{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:2.6px;text-transform:uppercase;color:#8a5a0c}
-.gold-sponsor>span:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#c89331,transparent)}
-.gold-sponsor img{display:block;width:100%;height:auto;margin:-6px 0 -6px -4.8%}
-
-/* Offer banner under the sponsor logo */
-.gold-offer{display:block;width:min(420px,100%);height:auto;border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 30px #6b430f2e;animation:gold-slide .9s .95s var(--ease) backwards}
-
 /* ---------- Photo ---------- */
 .gold-art{position:relative;min-height:0;margin:18px 2% 18px 0}
 .gold-ribbons,.gold-photo{position:absolute;inset:0;width:100%;height:100%}
@@ -155,9 +146,8 @@
 
 /* ---------- Motion ---------- */
 /* Left column enters left to right, one item after another. Change a delay to retime it. */
-.gold-sponsor>span,.gold-sponsor img,.gold-eyebrow,.gold-hero h1>span,.gold-lead,.gold-actions,.gold-steps li{animation:gold-slide .9s var(--ease) backwards}
-.gold-sponsor>span{animation-delay:.15s}
-.gold-sponsor img{animation-delay:.55s}
+.gold-eyebrow,.gold-hero h1>span,.gold-lead,.gold-actions,.gold-steps li{animation:gold-slide .9s var(--ease) backwards}
+
 .gold-hero .gold-eyebrow{animation-delay:.95s}
 .gold-hero h1>span:nth-child(1){animation-delay:1.2s}
 .gold-hero h1>span:nth-child(2){animation-delay:1.45s}
@@ -200,8 +190,7 @@
   .is-landing .gold-underline{height:12px;margin-top:4px}
   .is-landing .gold-lead{font-size:clamp(17px,2.4vh,24px);margin:1.4vh 0 2vh}
   .is-landing .gold-steps{margin-top:2.2vh}
-  .is-landing .gold-sponsor{width:min(340px,36vh);margin-bottom:1vh}
-  .is-landing .gold-offer{width:min(420px,42vh,100%)}
+
 }
 @media(min-width:901px) and (max-width:1300px){
   .gold-page{--edge:4.4vw}
@@ -222,8 +211,7 @@
   .is-landing .gold-steps li{flex-direction:row;justify-content:center;gap:6px;width:auto;margin-right:14px;font-size:11px}
   .is-landing .gold-steps li:before{display:none}
   .is-landing .gold-steps i{width:28px;height:28px}
-  .is-landing .gold-sponsor{width:220px;margin-bottom:6px}.is-landing .gold-sponsor>span{font-size:11px}
-  .is-landing .gold-offer{width:260px;border-radius:12px}
+
   .gold-page.is-landing .gold-memory{width:230px;padding:11px 14px;gap:5px}
   .is-landing .gold-memory strong{font-size:15px}
 }
@@ -272,30 +260,17 @@ html:has(.gold-page)::-webkit-scrollbar-thumb:hover, .gold-page *::-webkit-scrol
 .gold-page .gold-header nav a,.gold-page .gold-header nav button{color:#4a2b12}
 .gold-page .gold-header nav .active:after,.gold-page .gold-header nav a:hover:after,.gold-page .gold-header nav button:hover:after{background:#8a550b}
 .gold-page .gold-signin{border-color:#d8bc80;color:#4a2b12}
-.gold-sponsor .gold-offer{display:block;width:100%;height:auto;margin:8px 0 0;animation-delay:.7s}
-@media(min-width:901px){
-  .is-landing .gold-sponsor .gold-offer{width: min(78%,250px)}
-}
-/* Offer artwork below the sponsor logo */
-.gold-hero-copy .gold-offer{display:block;width:min(520px,95%);height:auto;margin:8px 0 18px;border-radius:14px;animation:gold-slide .9s .7s var(--ease) backwards}
+
 @media(min-width:901px){
   .gold-page.is-landing{height:auto;min-height:100dvh}
   .is-landing .gold-hero-copy{padding-top:24px;padding-bottom:24px}
 }
-@media(max-width:900px){
-  .gold-hero-copy .gold-offer{width:min(520px,100%)}
-}
-.gold-hero-copy .gold-offer{display:block;width:min(440px,90%);height:auto;border:0;border-radius:0;box-shadow:none;margin:0 0 0 -16px;filter:drop-shadow(0 8px 12px #65420b55)}
-.gold-hero-copy .gold-sponsor:has(+ .gold-offer){margin-bottom:0}
-@media(max-width:900px){
-  .gold-hero-copy .gold-offer{width:min(440px,95%);margin-left:-8px}
-}
+
 /* Home fits the viewport. Stories and dialogs retain their own scrolling. */
 .gold-page.is-landing{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;min-height:0;overflow:hidden}
 .is-landing>main,.is-landing .gold-hero{min-height:0;height:100%}
 .is-landing .gold-hero-copy{min-height:0;padding-top:1vh;padding-bottom:1vh}
-.is-landing .gold-hero-copy .gold-sponsor{width:min(300px,30vh,85%);margin-bottom:0}
-.is-landing .gold-hero-copy .gold-offer{width:min(400px,48vh,90%);max-height:22dvh;object-fit:contain;object-position:left center}
+
 .is-landing .gold-hero h1{font-size:clamp(28px,min(4.8vw,7.2dvh),88px);margin-top:1.4dvh}
 .is-landing .gold-lead{margin:1dvh 0 1.6dvh}
 .is-landing .gold-steps{margin-top:1.8dvh}
@@ -311,8 +286,7 @@ html:has(.gold-page)::-webkit-scrollbar-thumb:hover, .gold-page *::-webkit-scrol
   .is-landing .gold-hero-copy{padding:1dvh var(--edge);align-self:center}
   .is-landing .gold-hero h1{font-size:clamp(24px,min(10vw,5.4dvh),56px);letter-spacing:-1px;line-height:1.05;margin:1dvh 0 0}
   .is-landing .gold-hero h1>span{display:inline}
-  .is-landing .gold-hero-copy .gold-sponsor{width:min(220px,23dvh,80%)}
-  .is-landing .gold-hero-copy .gold-offer{width:min(300px,40dvh,85%);max-height:15dvh;margin-left:0}
+
   .is-landing .gold-eyebrow{padding:3px 9px;font-size:8px}
   .is-landing .gold-underline{height:7px;margin-top:2px}
   .is-landing .gold-lead{font-size:clamp(13px,2.4dvh,20px);margin:.6dvh 0 1dvh}
@@ -330,24 +304,17 @@ html:has(.gold-page)::-webkit-scrollbar-thumb:hover, .gold-page *::-webkit-scrol
   .is-landing .gold-memory-link{font-size:8px}
   .is-landing .gold-match{min-height:44px}
 }
-/* Enlarge the offer artwork without changing the layout size */
-.is-landing .gold-hero-copy .gold-offer{scale:1.1;transform-origin:left center}
+
 /* Align the Home content along one left edge */
 .is-landing .gold-hero-copy{display:flex;flex-direction:column;align-items:flex-start}
-.is-landing .gold-hero-copy .gold-offer{margin-left:0;transform-origin:left center}
+
 .is-landing .gold-hero h1{font-size:clamp(30px,min(5.2vw,7.9dvh),96px);line-height:1.08;margin-top:1.6dvh}
 .is-landing .gold-lead{font-size:clamp(18px,min(2vw,2.8dvh),30px)}
 @media(max-width:900px){
   .is-landing .gold-hero h1{font-size:clamp(24px,min(10.5vw,5.8dvh),58px)}
   .is-landing .gold-lead{font-size:clamp(13px,2.4dvh,20px)}
 }
-.gold-sponsor a{display:block}
-.gold-offer-link{display:block;width:min(400px,48vh,90%)}
-.is-landing .gold-hero-copy .gold-offer-link .gold-offer{width:100%;max-height:22dvh;object-fit:contain;object-position:left center}
-@media(max-width:900px){
-  .gold-offer-link{width:min(300px,40dvh,85%)}
-  .is-landing .gold-hero-copy .gold-offer-link .gold-offer{max-height:15dvh}
-}
+
 /* Slightly taller shared header */
 .gold-page .gold-header{min-height:100px}
 @media(max-height:760px) and (min-width:901px){.gold-page .gold-header{min-height:64px}}
@@ -378,9 +345,7 @@ html:has(.gold-page)::-webkit-scrollbar-thumb:hover, .gold-page *::-webkit-scrol
   .gold-page{--edge:clamp(16px,4vw,32px)}
   .is-landing .gold-hero{grid-template-rows:auto auto}
   .is-landing .gold-hero-copy{padding:28px var(--edge) 32px;gap:0}
-  .is-landing .gold-hero-copy .gold-sponsor{width:min(300px,85%);margin-bottom:8px}
-  .is-landing .gold-offer-link{width:min(400px,100%)}
-  .is-landing .gold-hero-copy .gold-offer-link .gold-offer{width:100%;max-height:none;scale:1;margin:0}
+
   .is-landing .gold-hero h1{font-size:clamp(38px,8vw,68px);white-space:normal;overflow-wrap:anywhere;letter-spacing:-1px;line-height:1.12;margin-top:24px}
   .is-landing .gold-hero h1>span{display:block}
   .is-landing .gold-underline{height:12px;margin-top:8px}
@@ -424,4 +389,54 @@ html:has(.gold-page)::-webkit-scrollbar-thumb:hover, .gold-page *::-webkit-scrol
     white-space:normal;overflow-wrap:anywhere;
   }
   .gold-page .gold-header nav a:after,.gold-page .gold-header nav button:after{left:8px;right:8px;bottom:2px}
+}
+
+.is-landing .gold-hero h1{margin-top:0}
+
+/* ---------- Offer poster (all poster styles live here) ---------- */
+.gold-poster{width:min(520px,100%);margin:0 0 16px}
+.gold-page .gold-poster-link{display:block;padding:4px;border-radius:18px;background:linear-gradient(135deg,#fbe7b5,#c9962f,#fbeac0);box-shadow:0 12px 28px #5c340838;transition:transform .25s,box-shadow .25s}
+.gold-page .gold-poster-link:hover{transform:translateY(-3px);box-shadow:0 18px 36px #5c34084d}
+.gold-poster-link img{display:block;width:100%;height:auto;border-radius:14px}
+.gold-poster{animation:gold-slide .7s .2s var(--ease) backwards}
+@media(min-width:901px){
+  .gold-page.is-landing .gold-poster{width:min(540px,68vh,100%)}
+}
+/* Short laptop screens: tighten the text so the poster can stay large */
+@media(min-width:901px) and (max-height:800px){
+  .gold-page.is-landing .gold-hero-copy{padding-top:12px;padding-bottom:12px}
+  .gold-page.is-landing .gold-poster{width:min(480px,64vh,100%);margin-bottom:10px}
+  .gold-page.is-landing .gold-hero h1{font-size:clamp(30px,6.4vh,52px)}
+  .gold-page.is-landing .gold-hero h1>span{display:inline}
+  .gold-page.is-landing .gold-lead{margin:4px 0 10px;font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){.gold-poster{animation:none}}
+
+/* ---------- "Sponsored by" + OXYGOLD logo ---------- */
+.gold-sponsor{width:min(300px,85%);margin-bottom:10px}
+.gold-sponsor>span{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:2.6px;text-transform:uppercase;color:#8a5a0c}
+.gold-sponsor>span:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#c89331,transparent)}
+.gold-sponsor a{display:block}
+.gold-sponsor img{display:block;width:100%;height:auto;margin:-4px 0 -4px -4.8%}
+@media(min-width:901px) and (max-height:800px){
+  .gold-page.is-landing .gold-sponsor{width:190px;margin-bottom:6px}
+  .gold-page.is-landing .gold-sponsor>span{font-size:10px}
+  .gold-page.is-landing .gold-poster{width:min(420px,56vh,100%)}
+}
+
+/* ---------- One left edge and one column width for the hero text ---------- */
+.gold-page.is-landing .gold-hero-copy{--col:min(540px,68vh,calc(45vw - var(--edge) - 16px));display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+.gold-page.is-landing .gold-hero-copy>*{margin-left:0;margin-right:0}
+.gold-page.is-landing .gold-hero-copy .gold-poster,
+.gold-page.is-landing .gold-hero-copy h1,
+.gold-page.is-landing .gold-hero-copy .gold-underline{width:var(--col)}
+.gold-page.is-landing .gold-hero-copy .gold-underline path{transform:translateX(-3px)}
+.gold-page.is-landing .gold-hero-copy .gold-lead{align-self:flex-start;text-align:left}
+.gold-page.is-landing .gold-hero-copy .gold-steps li:first-child{margin-left:0}
+@media(min-width:901px) and (max-height:800px){
+  .gold-page.is-landing .gold-hero-copy{--col:min(440px,58vh,calc(45vw - var(--edge) - 16px))}
+  .gold-page.is-landing .gold-hero-copy h1{font-size:calc(var(--col) / 9.4);letter-spacing:-1px}
+}
+@media(max-width:900px){
+  .gold-page.is-landing .gold-hero-copy{--col:min(440px,100%)}
 }

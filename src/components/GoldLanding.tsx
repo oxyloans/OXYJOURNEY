@@ -77,7 +77,15 @@ export default function GoldLanding({ onHome, onStart, onBusinessCard }: Props) 
     <main>
       {view === "landing" && <section className="gold-hero">
         <div className="gold-hero-copy">
-          <div className="gold-sponsor"><span>Sponsored by</span><a href={OXYGOLD_URL}><img src="/oxygold-logo.webp" alt="OXYGOLD.AI — every journey, wealth secured." width={460} height={140} /></a></div><a className="gold-offer-link" href={OXYGOLD_URL}><img className="gold-offer" src="/gold-offer-4K-UHD.png" alt="Buy 5 Grams, Win 5 Grams — free 5-gram silver coin, coming soon" /></a>
+          <div className="gold-sponsor">
+            <span>Sponsored by</span>
+            <a href={OXYGOLD_URL}><img src="/oxygold-logo.webp" alt="OXYGOLD.AI — every journey, wealth secured." width={460} height={140} /></a>
+          </div>
+          <div className="gold-poster">
+            <a className="gold-poster-link" href={OXYGOLD_URL} target="_blank" rel="noopener noreferrer">
+              <img src="/oxygold-silver-offer.jpg" alt="Buy 5 grams of silver, win 5 grams of silver. One lucky winner every day receives a free 5-gram silver coin." width={1600} height={800} />
+            </a>
+          </div>
           <h1><span>Share Your </span><span><em>Gold Story</em></span></h1>
           <svg className="gold-underline" viewBox="0 0 400 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13C110 4 270 2 397 9" pathLength="1" /></svg>
           <p className="gold-lead">How Gold Helped You In Life?</p>
